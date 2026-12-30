@@ -48,7 +48,7 @@ The **ShivaAI Framework** is the lab's flagship control runtime. It is engineere
 #### Strengths & Review
 - Strong architectural separation between `framework`, `brain`, `algorithms`, `nodes`, `environment`, `protocol`, and `ffi`.
 - Zero-heap hot-path design and multi-language bindings make it genuinely practical to embed in real-time loops.
-- **Areas to mature:** Some algorithm structs still hold placeholder/mocked logic rather than full production training loops, and the `benches/latency_bench.rs` benchmark is still partially mocked. Earlier build artifacts (`target/`) were also previously committed in history; keeping future commits clean will shrink the branch significantly.
+- **Areas to mature:** Some algorithm structs still hold placeholder/mocked logic rather than full production training loops, and the `benches/latency_bench.rs` benchmark is still partially mocked. Build artifacts (`target/`) are also currently tracked in the branch; removing them will shrink the branch significantly.
 
 ---
 
@@ -75,25 +75,25 @@ The **ShivaAI Framework** is the lab's flagship control runtime. It is engineere
 ### 3. Nandi (SLM)
 
 - **Branch:** [`SLM`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/SLM)
-- **Domain:** Domain-Specialized Multimodal Small Language Model (~30.2M Parameters)
+- **Domain:** Domain-Specialized Multimodal Small Language Model (~29.8M Parameters)
 - **Tech Stack:** Python 3.9+, PyTorch, Hugging Face `tokenizers`, FastAPI
 
 #### Overview
 **Nandi** is a lightweight, domain-specialized **Small Language Model (SLM)** designed to bridge human-facing user interfaces with Shiva.ai's control and orchestration systems. It supports both text reasoning and multimodal image-caption alignment while remaining compact enough to train on Apple Silicon (MPS) or modest GPUs.
 
 #### Architecture & Key Capabilities
-- **Modern Causal Decoder-Only Transformer (~30.2M params):**
-  - 8 transformer layers, `d_model = 512`, 8 attention heads (`head_dim = 64`), MLP hidden dim `2048`.
-  - **RoPE** (Rotary Position Embeddings) with `max_seq_len = 8192`.
+- **Modern Causal Decoder-Only Transformer (~29.8M params):**
+  - 9 transformer layers, `d_model = 512`, 8 query heads / 2 KV heads (**GQA**, `head_dim = 64`), MLP hidden dim `2048`.
+  - **RoPE** (Rotary Position Embeddings) with `ModelConfig.max_seq_len = 256` (RoPE cache default capacity `8192`).
   - **PyTorch SDPA** (`F.scaled_dot_product_attention`) leveraging FlashAttention where available.
   - **Pre-LN**, **GELU** activations, **weight tying** between input embeddings and LM head, and **orthogonal initialization**.
 - **Custom Byte-Level BPE Tokenizer:** Vocabulary of `9,714` tokens including reasoning delimiter `<|thought|>`.
-- **Multi-Stage Training Pipeline:** Pre-training on a 9.1 MB domain corpus (`data.txt`), Supervised Fine-Tuning (SFT) on 500 curated Q&A reasoning pairs (`nandiTrain.jsonl`), projector alignment warmup (`stage1AlignmentNandi.py`), and end-to-end multimodal fine-tuning (`stage2MultimodalNandi.py`).
+- **Multi-Stage Training Pipeline:** Pre-training on a ~2.2 MB domain corpus (`data.txt`), Supervised Fine-Tuning (SFT) on 500 curated Q&A reasoning pairs (`nandiTrain.jsonl`), projector alignment warmup (`stage1AlignmentNandi.py`), and end-to-end multimodal fine-tuning (`stage2MultimodalNandi.py`).
 - **Continuous Feedback & UI:** Includes an online human feedback logger/trainer and a FastAPI web chat UI (`src/chat.py`).
 
 #### Strengths & Review
 - Cleanly refactored architecture (`src/interfaces.py`, `src/config.py`) with well-structured training stages and modern transformer building blocks.
-- **Areas to mature:** With 30.2M parameters and a small curated SFT dataset (500 pairs), Nandi excels as a fast, inspectable research SLM and domain bridge rather than a general-purpose assistant. Scaling dataset quality and adding automated evaluation benchmarks will be the key next steps.
+- **Areas to mature:** With ~29.8M parameters and a small curated SFT dataset (500 pairs), Nandi excels as a fast, inspectable research SLM and domain bridge rather than a general-purpose assistant. Scaling dataset quality and adding automated evaluation benchmarks will be the key next steps.
 
 ---
 
@@ -108,7 +108,7 @@ The **ShivaAI Framework** is the lab's flagship control runtime. It is engineere
 
 #### Architecture & Key Capabilities
 - **Choice-Maker, Not Chatbot:** Eliminates freeform generation and sampling drift for workflows where systems must select from a finite set of known actions.
-- **Domain-Agnostic Design:** Ships with a **medical triage & emergency intervention** baseline dataset and weights, while allowing users to train or fine-tune on any domain (DevOps/SRE, finance, robotics, compliance, supply chain) using custom preference pairs.
+- **Domain-Agnostic Design:** Documented with a **medical triage & emergency intervention** baseline (dataset and weights are not committed in the branch), while allowing users to train or fine-tune on any domain (DevOps/SRE, finance, robotics, compliance, supply chain) using custom preference pairs.
 - **From-Scratch NumPy Implementation:** Includes `src/`, `training/`, `data/`, `model_artifacts/`, `userInteraction/`, and an architecture diagram (`transformerArchitecture.drawio`).
 
 #### Strengths & Review
