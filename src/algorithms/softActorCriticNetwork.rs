@@ -104,6 +104,9 @@ impl ReplayBuffer {
     /// WHY: Keeping a single entry point simplifies usage across the system.
     pub fn process(&mut self, item: Option<Transition>, batch_size: usize) -> Option<Vec<Transition>> {
         if let Some(transition) = item {
+            if self.capacity == 0 {
+                return None;
+            }
             if self.buffer.len() < self.capacity {
                 self.buffer.push(transition);
             } else {
@@ -112,7 +115,7 @@ impl ReplayBuffer {
             self.position = (self.position + 1) % self.capacity;
             None
         } else {
-            if self.buffer.len() < batch_size {
+            if batch_size == 0 || self.buffer.len() < batch_size {
                 return None;
             }
             // Simple uniform sampling demonstration
@@ -220,6 +223,9 @@ impl SoftActorCritic {
     /// 3. Actor Loss: L_\pi(\phi) = \mathbb{E} \left[ \alpha \log \pi_\phi(a|s) - \min_{j=1,2} Q_{\theta_j}(s, a) \right]
     /// WHY: Simultaneously optimizes expected reward and entropy for stable exploration.
     pub fn step(&mut self, batch_size: usize) -> Option<(f32, f32)> {
+        if batch_size == 0 {
+            return None;
+        }
         let batch = self.replay_buffer.process(None, batch_size)?;
         
         let mut actor_loss = 0.0;
@@ -240,7 +246,7 @@ impl SoftActorCritic {
             let target_val = trans.reward + (if trans.done { 0.0 } else { self.config.gamma * min_target_q });
             
             // SAC Critic Loss: 0.5 * (Q1 - y)^2 + 0.5 * (Q2 - y)^2
-            critic_loss += (q1 - target_val).powi(2) + (q2 - target_val).powi(2);
+            critic_loss += 0.5 * ((q1 - target_val).powi(2) + (q2 - target_val).powi(2));
         }
 
         actor_loss /= batch_size as f32;

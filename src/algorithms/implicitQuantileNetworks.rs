@@ -107,13 +107,16 @@ impl QuantileBuffer {
     /// WHY: Single entry point for memory buffer operations.
     pub fn sample(&mut self, item: Option<Transition>, batch_size: usize) -> Option<Vec<Transition>> {
         if let Some(transition) = item {
+            if self.capacity == 0 {
+                return None;
+            }
             if self.buffer.len() >= self.capacity {
                 self.buffer.remove(0);
             }
             self.buffer.push(transition);
             None
         } else {
-            if self.buffer.len() < batch_size {
+            if batch_size == 0 || self.buffer.len() < batch_size {
                 return None;
             }
             Some(self.buffer.iter().take(batch_size).cloned().collect())
@@ -218,8 +221,16 @@ impl IQNAgent {
     /// \rho_\tau^\kappa(\delta) = |\tau - \mathbb{I}(\delta < 0)| \frac{\mathcal{L}_\kappa(\delta)}{\kappa}
     /// WHY: Minimizes distributional error to improve return distribution estimates.
     pub fn step(&mut self, batch_size: usize) -> Option<f32> {
-        let batch = self.replay_buffer.sample(None, batch_size)?;
         let num_quantiles = self.config.num_quantiles;
+        if batch_size == 0
+            || num_quantiles == 0
+            || self.config.action_dim == 0
+            || !self.config.kappa.is_finite()
+            || self.config.kappa <= 0.0
+        {
+            return None;
+        }
+        let batch = self.replay_buffer.sample(None, batch_size)?;
 
         // Generate tau samples from Uniform(0, 1)
         let taus: Vec<f32> = (0..num_quantiles)
@@ -227,8 +238,13 @@ impl IQNAgent {
             .collect();
 
         let mut total_huber_loss = 0.0;
+        let mut valid_count = 0usize;
 
         for trans in batch.iter() {
+            if trans.action >= self.config.action_dim {
+                continue;
+            }
+            valid_count += 1;
             let online_quantiles = self.online_net.evaluate_quantiles(&trans.state, &taus);
             let target_quantiles = self.target_net.evaluate_quantiles(&trans.next_state, &taus);
 
@@ -252,7 +268,10 @@ impl IQNAgent {
             }
         }
 
-        let avg_loss = total_huber_loss / (batch_size * num_quantiles) as f32;
+        if valid_count == 0 {
+            return None;
+        }
+        let avg_loss = total_huber_loss / (valid_count * num_quantiles) as f32;
         Some(avg_loss)
     }
 }

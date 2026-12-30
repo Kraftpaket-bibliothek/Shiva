@@ -85,13 +85,21 @@ impl StateNormalizer {
         let mut normalized = vec![0.0; state.len()];
 
         for (i, &val) in state.iter().enumerate() {
+            if i >= self.mean.len() {
+                break;
+            }
+            if !val.is_finite() {
+                normalized[i] = 0.0;
+                continue;
+            }
             let delta = val - self.mean[i];
             self.mean[i] += delta / self.count;
             let delta2 = val - self.mean[i];
             self.var[i] += delta * delta2;
 
-            let std = (self.var[i] / self.count).sqrt().max(1e-6);
-            normalized[i] = ((val - self.mean[i]) / std).clamp(-5.0, 5.0);
+            let std = (self.var[i] / self.count).max(0.0).sqrt().max(1e-6);
+            let z = (val - self.mean[i]) / std;
+            normalized[i] = if z.is_finite() { z.clamp(-5.0, 5.0) } else { 0.0 };
         }
         normalized
     }
@@ -196,6 +204,9 @@ impl RNDModule {
             mse += (t - p).powi(2);
         }
 
+        if self.config.output_dim == 0 {
+            return 0.0;
+        }
         let raw_reward = mse / self.config.output_dim as f32;
         raw_reward * self.config.intrinsic_scale
     }

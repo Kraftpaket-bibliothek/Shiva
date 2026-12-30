@@ -58,6 +58,12 @@ impl ConstraintEvaluator for CpoConstraintAdapter {
             let prop = proposed_action.get(i).copied().unwrap_or(0.0);
             let prev = prev_action.get(i).copied().unwrap_or(0.0);
 
+            if !prop.is_finite() || !prev.is_finite() {
+                vetoed = true;
+                projected[i] = 0.0;
+                continue;
+            }
+
             let delta = prop - prev;
             let clamped_delta = delta.clamp(-max_delta, max_delta);
             let constrained_val = (prev + clamped_delta).clamp(-1.0, 1.0);

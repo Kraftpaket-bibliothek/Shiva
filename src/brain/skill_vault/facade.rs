@@ -50,14 +50,20 @@ impl AdaptationEvaluator for Td3SkillAdapter {
 
         let raw_action = self.agent.actor.predict_action(current_state, &skill_z);
         let mut adapted = [0.0f32; 32];
+        let mut has_non_finite = false;
 
         for (i, &val) in raw_action.iter().take(32).enumerate() {
-            adapted[i] = val;
+            if val.is_finite() {
+                adapted[i] = val;
+            } else {
+                adapted[i] = 0.0;
+                has_non_finite = true;
+            }
         }
 
         AdaptedProposal {
             adapted_action: adapted,
-            adaptation_weight: 0.85,
+            adaptation_weight: if has_non_finite { 0.0 } else { 0.85 },
             active_skill_id: *skill_id,
         }
     }
