@@ -113,6 +113,7 @@ impl EnvironmentMatrix {
 
     /// 1b. pushRowToMatrix (Public): Pushes a new row into the matrix.
     /// DESIGNATED FOR USE BY `src/protocol/shivaSide.rs` ONLY.
+    #[allow(non_snake_case)]
     pub fn pushRowToMatrix(&mut self, action: [f32; 32], reward: f32, mask: [u8; 32]) {
         let idx = self.head % self.max_rows;
         self.buffer[idx] = MatrixRow { action, reward, mask };
@@ -129,6 +130,7 @@ impl EnvironmentMatrix {
 
     /// 1d. _accessPolicy (Private): Defines access permissions for each NodeType.
     /// Returns the NodeAccessRule governing read access for the given node.
+    #[allow(non_snake_case)]
     fn _accessPolicy(&self, node_type: NodeType) -> NodeAccessRule {
         match node_type {
             NodeType::FailureEngine => NodeAccessRule {
@@ -173,6 +175,7 @@ impl EnvironmentMatrix {
     /// 1e. readMatrix (Public): Takes node_type input, uses `_accessPolicy` to verify access,
     /// and returns the permitted rows filtered according to node permissions.
     /// NOTE: Allocates a new Vec. For hot-path, use `read_matrix_into`.
+    #[allow(non_snake_case)]
     pub fn readMatrix(&self, node_type: NodeType) -> Result<Vec<MatrixRow>, MatrixAccessError> {
         let policy = self._accessPolicy(node_type);
         let num_to_read = std::cmp::min(self.len, policy.max_readable_rows);

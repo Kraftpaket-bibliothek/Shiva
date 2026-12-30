@@ -7,7 +7,9 @@
 // - `environmentMatrix`: Fixed-capacity sliding window matrix with node access control policy.
 // - `actuatorSignal`: Staging and dispatch interface for hardware motor signals.
 
+#[allow(non_snake_case)]
 pub mod environmentMatrix;
+#[allow(non_snake_case)]
 pub mod actuatorSignal;
 
 pub use environmentMatrix::{EnvironmentMatrix, MatrixRow, NodeType, MatrixAccessError};

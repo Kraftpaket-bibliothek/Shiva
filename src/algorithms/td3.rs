@@ -172,6 +172,7 @@ impl SkillActor {
 /// HOW: Computes twin Q-values (Q_1, Q_2) simultaneously.
 /// WHY: Taking \min(Q_1, Q_2) prevents overestimation bias in TD3.
 pub struct TwinSkillCritic {
+    #[allow(dead_code)]
     config: TD3Config,
     q1_weights: Vec<f32>,
     q2_weights: Vec<f32>,

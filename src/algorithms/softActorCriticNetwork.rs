@@ -159,6 +159,7 @@ impl GaussianPolicy {
 /// HOW: Evaluates two separate neural networks (Q1 and Q2) simultaneously.
 /// WHY: Standard RL overestimates action quality. Taking \min(Q_1, Q_2) solves overestimation bias.
 pub struct TwinCritic {
+    #[allow(dead_code)]
     config: SACConfig,
     q1_weights: Vec<f32>,
     q2_weights: Vec<f32>,

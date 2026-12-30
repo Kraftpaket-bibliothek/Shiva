@@ -15,6 +15,7 @@ use crate::brain::core::traits::ConstraintEvaluator;
 
 /// CpoConstraintAdapter wraps ConstrainedPolicyOptimizer to implement ConstraintEvaluator
 pub struct CpoConstraintAdapter {
+    #[allow(dead_code)]
     optimizer: ConstrainedPolicyOptimizer,
 }
 

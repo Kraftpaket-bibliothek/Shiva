@@ -19,7 +19,7 @@ fn main() {
     for _ in 0..1000 {
         let start = Instant::now();
         // Simulate some work
-        let elapsed = start.elapsed();
+        let _elapsed = start.elapsed();
     }
     
     // Benchmark
@@ -31,6 +31,7 @@ fn main() {
         for i in 0..100 {
             x += i;
         }
+        let _ = x;
         
         latencies.push(start.elapsed());
     }

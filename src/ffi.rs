@@ -30,6 +30,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 pub type ShivaHandle = *mut ManInTheMiddle;
 
 /// Maps a ShivaError to an FFI error code.
+#[allow(dead_code)]
 fn error_to_ffi_code(err: &ShivaError) -> i32 {
     match err {
         ShivaError::Configuration(_) => -4,

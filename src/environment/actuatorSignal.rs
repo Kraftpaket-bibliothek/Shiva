@@ -73,6 +73,7 @@ impl ActuatorSignal {
 
     /// 2c. finalSendToSystem: Method to dispatch staged actuator signals to physical hardware systems.
     /// Returns the dispatched signal array and resets the readiness status.
+    #[allow(non_snake_case)]
     pub fn finalSendToSystem(&mut self) -> Result<[f32; 32], &'static str> {
         if !self.is_ready {
             return Err("ActuatorSignal error: No staged action signal to dispatch.");

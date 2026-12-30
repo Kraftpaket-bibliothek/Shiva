@@ -162,6 +162,7 @@ impl PolicyNetwork {
 /// HOW: Outputs two value numbers: V_r(s) = \mathbb{E}[\sum \gamma^t r_t] and V_c(s) = \mathbb{E}[\sum \gamma^t c_t].
 /// WHY: Essential to check if a policy update will exceed the safety cost limit d_k before applying it.
 pub struct ValueNetworks {
+    #[allow(dead_code)]
     config: CPOConfig,
     reward_weights: Vec<f32>,
     cost_weights: Vec<f32>,
