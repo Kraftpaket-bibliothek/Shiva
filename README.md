@@ -1,401 +1,176 @@
 <div align="center">
 
-# shiva.ai
-### Sub-Millisecond Autonomous Runtime & Cognitive OS for Robotics, Rocketry & Real-Time Physical Hardware
+# Shiva.ai
 
-*"Building AI that doesn't just predict—it perceives, regulates, projects safety, and acts in sub-millisecond real time for autonomous robots, rockets, drones, and physical actuators."*
+### Deep-Tech Open-Source R&D Lab for AI & Robotics
 
-![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)
-![Language](https://img.shields.io/badge/language-Rust%20%7C%20C%20%7C%20C%2B%2B%20%7C%20Python-orange.svg)
-![Runtime](https://img.shields.io/badge/runtime-Sub--Millisecond-brightgreen.svg)
-![Architecture](https://img.shields.io/badge/architecture-5--Node%20Mothership-purple.svg)
-![Pipeline](https://img.shields.io/badge/pipeline-3--Phase%20Consensus-blueviolet.svg)
-![Safety](https://img.shields.io/badge/safety-CPO%20GuardRails-red.svg)
-![Status](https://img.shields.io/badge/status-active%20development-green.svg)
+**Shiva.ai** is a deep tech open-source R&D lab that designs, engineers, and ships experimental and production-oriented products across **Artificial Intelligence** and **Robotics**.
+
+Instead of hosting a single monolithic codebase on `main`, each product and research track lives on its own dedicated branch. This `main` branch serves as the lab's index—providing a detailed review of every product built so far and direct links to each branch.
 
 </div>
 
 ---
 
-![shiva ai](https://github.com/user-attachments/assets/24f134a5-aae8-4044-879a-ae0c431e08b4)
+## Products & Branch Directory
 
-# Why Shiva for Robotics & Rocketry?
+| # | Product | Domain | Core Stack | Status | Branch Link |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 1 | **ShivaAI Framework (Shiva 2.0)** | Robotics Control & Autonomous Runtime | Rust, C/C++ ABI, Python | Active (Migrated from `main`) | [`shivaAI-Framework`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/shivaAI-Framework) |
+| 2 | **Bhujaha (भुजः)** | Household Robotics (3-DOF Manipulator) | Rust, OpenSCAD, Electronics, Firmware | Active Prototype | [`Bhujaha-(भुजः)`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Bhujaha-(%E0%A4%AD%E0%A5%81%E0%A4%9C%E0%A4%83)) |
+| 3 | **Nandi (SLM)** | Lightweight Multimodal Small Language Model | Python, PyTorch, FastAPI | Active R&D | [`SLM`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/SLM) |
+| 4 | **Sankalpa** | Structured Decision Intelligence Engine | Python, Pure NumPy | Research | [`sankalpa`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/sankalpa) |
+| 5 | **Yukti (युक्ति)** | Neuro-Symbolic Decision Engine (SMT) | Python, NumPy, spaCy | Proof of Concept | [`Yukti`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Yukti) |
+| 6 | **Camel** | Ultra-Compact Micro-Robot SLM | Pure C | Early Foundation | [`camel`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/camel) |
 
-Autonomous physical hardware—whether a **thrust-vectoring rocket engine**, a **quadruped robot**, an **autonomous drone**, or a **high-speed robotic manipulator**—demands control systems that fulfill three uncompromising requirements:
-
-1. **Sub-Millisecond Execution**: Control loops must evaluate in microseconds to maintain stability (e.g., kilohertz gimbal adjustments or motor torque commands). Measured mean cycle latency is **`3.13 µs`** (P99: **`3.67 µs`**).
-2. **Zero Latency Spikes (Zero Heap Allocations)**: Dynamic memory allocation (`malloc`, garbage collection) creates unpredictable latency spikes that cause catastrophic physical failures (e.g., rocket RUD or mechanical crash).
-3. **Guaranteed Physical Safety Constraints**: Machine learning policies can hallucinate or output extreme actuator commands. Hardware demands hard interlocks, slew-rate limits, and convex boundary safety enforcement.
-
-**Shiva 2.0** is an open-source framework designed specifically for real-time robotic and aerospace control systems. Written in Rust with native C-ABI export bindings, it seamlessly integrates into **Rust, C, C++, Python, ROS / ROS2**, and real-time embedded stacks.
-
----
-
-# 🚀 Developer Quickstart Guide
-
-Developers can integrate Shiva into any robot, drone, gimbal, or simulation loop in **3 simple steps**:
-
-### Step 1: Build the Shiva Core Engine
-```bash
-# Clone the repository
-git clone https://github.com/Aditya-B-007/Shiva.git
-cd Shiva
-
-# Build the optimized release C-ABI dynamic library
-cargo build --release
-```
-*This compiles `target/release/libshiva.dylib` (macOS), `libshiva.so` (Linux), or `shiva.dll` (Windows).*
+> **Note on branch naming:** The Shiva 2.0 framework branch is named `shivaAI-Framework` because Git does not permit spaces in branch names.
 
 ---
 
-### Step 2: Choose Your Language & Import Shiva
+## Detailed Product Reviews
 
-Shiva is plug-and-play across all major programming languages:
+### 1. ShivaAI Framework (Shiva 2.0)
 
-#### 🐍 Python Developers (Robotics, Gym, PyBullet, ROS2)
-```python
-from shiva import ShivaRuntime
+- **Branch:** [`shivaAI-Framework`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/shivaAI-Framework)
+- **Domain:** Real-time Autonomous Runtime & Cognitive OS for Robotics, Rocketry, Drones, and Physical Actuators
+- **Tech Stack:** Rust (`lib`, `cdylib`, `staticlib`), C / C++ headers (`bindings/c`, `bindings/cpp`), Python wrapper (`bindings/python`), CMake
 
-# 1. Initialize the 5-node consensus runtime
-shiva = ShivaRuntime(matrix_rows=30, min_signal=-1.0, max_signal=1.0)
+#### Overview
+The **ShivaAI Framework** is the lab's flagship control runtime. It is engineered for physical hardware that cannot tolerate unpredictable latency spikes, garbage collection pauses, or unconstrained neural network outputs. Migrated from the original `main` branch, it provides a zero-allocation, sub-millisecond control loop with native C-ABI exports so it can drop directly into Rust, C, C++, Python, ROS/ROS2, and embedded flight stacks.
 
-# 2. Ingest sensor telemetry and get safe motor actions (< 4 microseconds)
-input_data = ShivaRuntime.create_default_input()
-input_data.state[0] = 0.42     # e.g., Pitch angle / sensor reading
-input_data.timestep = 1        # Control loop tick
+#### Architecture & Key Capabilities
+- **5-Node Mothership Runtime:** Coordinates five specialized nodes (`fast_decision`, `long_vision`, `explorer`, `failure_engine`, and `guardrail`) through a centralized `orchestrator` and shared state layer.
+- **RL & Safety Algorithms:** Includes modular Rust implementations of Soft Actor-Critic (`SAC`), Constrained Policy Optimization (`CPO`), Twin Delayed DDPG (`TD3`), Implicit Quantile Networks (`IQN`), and Random Network Distillation (`RND`), wrapped behind clean brain facade traits (`policy`, `constraint`, `risk`, `anomaly`, `skill_vault`).
+- **Environment Matrix & Actuator Buffer:** Maintains a fixed-capacity sliding window (`EnvironmentMatrix`) with per-node read access rules, paired with a staged `ActuatorSignal` dispatch interface.
+- **Protocol & FFI Layer:** Separates external system telemetry (`SystemInputDTO`) from Shiva outputs (`ShivaOutputDTO`) through a `ManInTheMiddle` orchestrator exposed via C-ABI FFI.
+- **Verification:** Includes unit tests, framework integration tests (`tests/framework_tests.rs`), and safety invariant tests (`tests/safety_invariant_tests.rs`) covering action bounds, slew-rate limits, NaN/Inf sanitization, rule-mask enforcement, and emergency fallback. All 39 tests pass with `RUSTFLAGS="-D warnings"`.
 
-output = shiva.step(input_data)
-print(f"Motor Command: {output.final_action[0]:.4f}")
-```
-
-#### 🦀 Rust Developers (Embedded, Real-Time OS)
-```rust
-use shiva::prelude::*;
-
-let mut shiva = ShivaBuilder::new()
-    .with_matrix_rows(30)
-    .with_actuator_limits(-1.0, 1.0)
-    .build();
-
-let mut input = SystemInputDTO::default();
-input.state[0] = 0.42;
-input.timestep = 1;
-
-let output = shiva.counter(input);
-println!("Motor Command: {:.4}", output.final_action[0]);
-```
-
-#### ⚡ C / C++ Developers (Microcontrollers, ROS, Flight Software)
-```cpp
-#include "cpp/shiva.hpp"
-
-shiva::ShivaRuntime runtime(30, -1.0f, 1.0f);
-auto input = shiva::ShivaRuntime::create_default_input();
-input.state[0] = 0.42f;
-input.timestep = 1;
-
-shiva::OutputPacket output = runtime.step(input);
-std::cout << "Motor Command: " << output.final_action[0] << std::endl;
-```
+#### Strengths & Review
+- Strong architectural separation between `framework`, `brain`, `algorithms`, `nodes`, `environment`, `protocol`, and `ffi`.
+- Zero-heap hot-path design and multi-language bindings make it genuinely practical to embed in real-time loops.
+- **Areas to mature:** Some algorithm structs still hold placeholder/mocked logic rather than full production training loops, and the `benches/latency_bench.rs` benchmark is still partially mocked. Earlier build artifacts (`target/`) were also previously committed in history; keeping future commits clean will shrink the branch significantly.
 
 ---
 
-### Step 3: Plug into Your Real-Time Control Loop
+### 2. Bhujaha (भुजः)
 
-Here is the standard 100 Hz – 10 kHz execution pattern used across all robotics and simulation stacks:
+- **Branch:** [`Bhujaha-(भुजः)`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Bhujaha-(%E0%A4%AD%E0%A5%81%E0%A4%9C%E0%A4%83))
+- **Domain:** Open-Source 3-DOF Household Robotic Manipulator
+- **Tech Stack:** Rust (`shivaFramework`), OpenSCAD CAD, Electronics schematics, Embedded Firmware
 
-```mermaid
-flowchart LR
-    Sensors["1. Read Telemetry<br/>(IMU, Encoders, LiDAR)"]
-    DTO["2. Populate<br/>SystemInputDTO"]
-    Shiva["3. Shiva Runtime<br/>shiva.step(input)<br/>(~3.1 µs)"]
-    Actuators["4. Apply Commands<br/>(Motors, ESCs, Gimbals)"]
+#### Overview
+**Bhujaha (भुजः)** applies the Shiva real-time framework to physical hardware: a low-cost, open-source 3-DOF household robotic arm targeting a manufacturing bill of materials under **₹20,000 INR (~$240 USD)**. Its core mission is democratizing domestic robotics with a **"Teach-Once, Replay Forever"** workflow.
 
-    Sensors --> DTO --> Shiva --> Actuators
-    Actuators -. Next Loop Tick .-> Sensors
-```
+#### Architecture & Key Capabilities
+- **Kinesthetic Lead-Through Teaching:** Users press a record button, physically guide the compliant arm through a chore (such as wiping a countertop or pick-and-place), and stream 12-bit magnetic encoder angles at 50–100 Hz.
+- **Trajectory Smoothing & Safety:** Shiva ingests raw joint angles, smooths tremor and jerk using spline conditioning, and applies CPO safety guardrails (speed clamps, torque limits, and virtual workspace walls) before autonomous replay.
+- **Full-Stack Hardware Repo:** Organizes mechanical designs (`openscad/`), electronics (`electronics/`), firmware (`firmware/`), and the control runtime (`shivaFramework/`) under a single branch.
+
+#### Strengths & Review
+- Compelling, concrete hardware-software integration story that directly validates why Shiva's safety guardrails and low-latency control loop matter in homes around humans and pets.
+- **Areas to mature:** As noted in recent commit messages, the CAD drawings are currently too generic and need a ground-up mechanical redesign before production-ready manufacturing.
 
 ---
 
-# 🛠️ Data Flow & Telemetry Reference
+### 3. Nandi (SLM)
 
-Shiva uses **`#[repr(C, align(64))]`** cache-aligned Data Transfer Objects (DTOs) for zero-copy memory dispatch:
+- **Branch:** [`SLM`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/SLM)
+- **Domain:** Domain-Specialized Multimodal Small Language Model (~30.2M Parameters)
+- **Tech Stack:** Python 3.9+, PyTorch, Hugging Face `tokenizers`, FastAPI
 
-### `SystemInputDTO` (Sensors to Shiva)
-| Field | Type | Description |
+#### Overview
+**Nandi** is a lightweight, domain-specialized **Small Language Model (SLM)** designed to bridge human-facing user interfaces with Shiva.ai's control and orchestration systems. It supports both text reasoning and multimodal image-caption alignment while remaining compact enough to train on Apple Silicon (MPS) or modest GPUs.
+
+#### Architecture & Key Capabilities
+- **Modern Causal Decoder-Only Transformer (~30.2M params):**
+  - 8 transformer layers, `d_model = 512`, 8 attention heads (`head_dim = 64`), MLP hidden dim `2048`.
+  - **RoPE** (Rotary Position Embeddings) with `max_seq_len = 8192`.
+  - **PyTorch SDPA** (`F.scaled_dot_product_attention`) leveraging FlashAttention where available.
+  - **Pre-LN**, **GELU** activations, **weight tying** between input embeddings and LM head, and **orthogonal initialization**.
+- **Custom Byte-Level BPE Tokenizer:** Vocabulary of `9,714` tokens including reasoning delimiter `<|thought|>`.
+- **Multi-Stage Training Pipeline:** Pre-training on a 9.1 MB domain corpus (`data.txt`), Supervised Fine-Tuning (SFT) on 500 curated Q&A reasoning pairs (`nandiTrain.jsonl`), projector alignment warmup (`stage1AlignmentNandi.py`), and end-to-end multimodal fine-tuning (`stage2MultimodalNandi.py`).
+- **Continuous Feedback & UI:** Includes an online human feedback logger/trainer and a FastAPI web chat UI (`src/chat.py`).
+
+#### Strengths & Review
+- Cleanly refactored architecture (`src/interfaces.py`, `src/config.py`) with well-structured training stages and modern transformer building blocks.
+- **Areas to mature:** With 30.2M parameters and a small curated SFT dataset (500 pairs), Nandi excels as a fast, inspectable research SLM and domain bridge rather than a general-purpose assistant. Scaling dataset quality and adding automated evaluation benchmarks will be the key next steps.
+
+---
+
+### 4. Sankalpa
+
+- **Branch:** [`sankalpa`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/sankalpa)
+- **Domain:** Structured Decision Intelligence & Option Ranking Engine (139M Parameters)
+- **Tech Stack:** Python 3.12, Pure NumPy (zero deep-learning framework dependency)
+
+#### Overview
+**Sankalpa** takes a deliberate departure from generative chatbots: instead of producing freeform text, it accepts a **scenario** and a **list of candidate actions**, and outputs a **ranked probability distribution** with auditable confidence scores for every option. Built with **pure NumPy** and no heavy ML framework runtime, it targets ~139 MB RAM at INT8 precision.
+
+#### Architecture & Key Capabilities
+- **Choice-Maker, Not Chatbot:** Eliminates freeform generation and sampling drift for workflows where systems must select from a finite set of known actions.
+- **Domain-Agnostic Design:** Ships with a **medical triage & emergency intervention** baseline dataset and weights, while allowing users to train or fine-tune on any domain (DevOps/SRE, finance, robotics, compliance, supply chain) using custom preference pairs.
+- **From-Scratch NumPy Implementation:** Includes `src/`, `training/`, `data/`, `model_artifacts/`, `userInteraction/`, and an architecture diagram (`transformerArchitecture.drawio`).
+
+#### Strengths & Review
+- Sharp, differentiated problem framing—structured probability ranking is far easier to audit, bound, and integrate into software pipelines than freeform LLM text.
+- Pure NumPy implementation provides exceptional transparency and portability.
+- **Areas to mature:** Currently at the research stage. Adding rigorous calibration metrics (e.g., Brier score, Expected Calibration Error) and out-of-domain generalization benchmarks will strengthen its suitability for high-stakes deployments.
+
+---
+
+### 5. Yukti (युक्ति)
+
+- **Branch:** [`Yukti`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Yukti)
+- **Domain:** Zero-Hallucination Neuro-Symbolic Decision Adjudication Engine
+- **Tech Stack:** Python 3.10+, NumPy, spaCy, Regex
+
+#### Overview
+**Yukti (युक्ति)** is a proof-of-concept **neuro-symbolic decision engine** built for regulated, safety-critical domains (finance, aerospace, robotics, healthcare, compliance) where probabilistic AI guesses are unacceptable. It enforces a strict **3-field input contract** (`Rules`, `Facts`, `Target`) and separates natural language perception from deterministic mathematical reasoning.
+
+#### Architecture & Key Capabilities
+- **Decoupled Perception + Theorem Proving:** Uses spaCy syntactic dependency parsing and Regex solely to extract variables, operators, and thresholds into a session-scoped **Dynamic Symbol Table**—no hardcoded ontologies required.
+- **NumPy-Native $\text{DPLL}(\mathcal{T})$ SMT Solver:** Compiles policy logic into decidable quantifier-free fragments (`QF_LRA` / `QF_LIA`), combining a CDCL/DPLL SAT skeleton with a 2-phase Simplex theory solver implemented in NumPy.
+- **Provable Audit Trails & Edge Readiness:** Returns deterministic decisions backed by unsatisfiable cores (the exact conflicting rule/fact pair). Runs without GPUs or cloud APIs, targeting sub-10ms execution even on edge hardware like a Raspberry Pi.
+
+#### Strengths & Review
+- Arguably the most mathematically principled component in the lab: eliminating hallucinations by delegating adjudication to an SMT solver rather than a language model.
+- Clear documentation spanning executive value, formal theory, and architecture.
+- **Areas to mature:** Explicitly marked as a proof of concept—its README notes that the Logic Engine can be simplified further and that the production core engine is intended for a separate repository.
+
+---
+
+### 6. Camel
+
+- **Branch:** [`camel`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/camel)
+- **Domain:** Ultra-Compact Micro-Robot Small Language Model (10M Parameters)
+- **Tech Stack:** Pure C (`model.c`)
+
+#### Overview
+**Camel** is an ultra-lightweight **10M-parameter SLM** written directly in **C**, built specifically for deployment on resource-constrained **micro-robots**.
+
+#### Architecture & Key Capabilities
+- **Zero-Overhead Native C Foundation:** Defines explicit memory-managed structs (`model.c`) covering vocabulary/embedding matrices, thinking tokens, recurrence step embeddings, shared encoder self-attention and FFN layers with LayerNorm, a halting mechanism, and a classification head.
+- **Designed for Edge & Bare-Metal Targets:** Avoids Python runtimes and heavy ML frameworks altogether.
+
+#### Strengths & Review
+- Ambitious, minimal-footprint engineering targeting the hardest deployment envelope in robotics: micro-controllers and micro-robots.
+- **Areas to mature:** Currently in its earliest foundation phase—only the C data structures and initial foundation code exist so far. The bidirectional encoder, inference loop, tokenizer, and trained weights still need to be implemented and benchmarked on target hardware.
+
+---
+
+## Legacy & Archive Branches
+
+Earlier milestones of the Shiva platform remain preserved on GitHub for reference:
+
+| Branch | Description | Link |
 | :--- | :--- | :--- |
-| `state[64]` | `[f32; 64]` | Normalized sensor telemetry (angles, linear velocities, angular rates, distances, temperatures). |
-| `setpoint[32]` | `[f32; 32]` | Target reference goals (desired heading, goal altitude, target waypoint coordinates). |
-| `hard_boundaries[32]` | `[u8; 32]` | Hardware safety flags (`1` = proximity warning, limit-switch hit, actuator overheat; `0` = normal). |
-| `previous_rewards` | `f32` | Performance feedback scalar from the previous step used for continuous policy adaptation. |
-| `timestep` | `u64` | Monotonically increasing control loop step count. |
-
-### `ShivaOutputDTO` (Shiva to Hardware Actuators)
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `final_action[32]` | `[f32; 32]` | Safe, slew-rate-limited, CPO-projected continuous motor commands in $[-1.0, 1.0]$. |
-| `mask[32]` | `[u8; 32]` | Actuator channel interlock status (`0` = active output, `1` = channel locked/vetoed for safety). |
-| `reward` | `f32` | Instantaneous estimated value / performance metric. |
+| `v2.0_production` | Production merge snapshot prior to the `shivaAI-Framework` migration | [`v2.0_production`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/v2.0_production) |
+| `v1.0_production` | Original Python-based Shiva.ai v1.0 on-device cognitive OS (multi-agent cortical swarm, hybrid vector-graph memory, sleep consolidation) | [`v1.0_production`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/v1.0_production) |
 
 ---
 
-# Example Use Case
+<div align="center">
 
-https://github.com/user-attachments/assets/b06969f0-133d-4858-97a7-9d479e752aa8
+**Shiva.ai** — *Open-Source Deep-Tech R&D in AI & Robotics*
 
-https://github.com/user-attachments/assets/0a3f43a1-c365-4a7b-9844-04c36231ebfe
-
-<img width="1536" height="1024" alt="Shiva Framework Control Loop" src="https://github.com/user-attachments/assets/ff651c7a-4d12-4bcd-9c0d-762ba982b992" />
-
-*From rocket gimbal stabilization & quadrotor landing to multi-joint robotic arm manipulation: Shiva ingests raw sensor telemetry, runs real-time anomaly detection, multi-policy consensus, and CPO safety projection to output deterministic motor commands.*
-
----
-
-# 🧪 Real-Time Visual Testing & Simulation Harnesses
-
-Shiva includes complete, standalone visual testing and simulation harnesses equipped with **real-time 2D physics visualization**, **active Online Policy Gradient Learning**, and **interactive on-screen control bars**.
-
-Each test runs via a single command with zero complex setup.
-
-```
-test/
-├── test_inverted_pendulum.py   # Inverted Pendulum (Cart-Pole) Physics & Real-Time Visualizer
-└── test_atari_game.py          # Atari Space 2D Interception & Obstacle Avoidance Visualizer
-```
-
-### 1. Inverted Pendulum (Cart-Pole Balance Test)
-* **Physics Engine**: Full nonlinear cart-pole equations of motion integrated at $50\,\text{Hz}$ via Euler-Cromer physics.
-* **Control Objective**: Shiva continuously outputs continuous force commands ($F \in [-12\,\text{N}, +12\,\text{N}]$) to stabilize an inverted pendulum upright ($\theta \approx 0^\circ$) while centering the cart ($x \approx 0$).
-* **Online Policy Gradient Learning**: Trajectory rollouts $(s_t, a_t, r_t, \nabla_\theta \log\pi(a_t|s_t))$ are collected and updated at episode boundaries via policy gradient ascent ($\theta \leftarrow \theta + \alpha \sum_t \nabla_\theta \log\pi \cdot A_t$), allowing Shiva to actively adapt and extend balance duration from episode to episode.
-* **External Perturbation Testing**: Press **`[⚡ Push Cart]`** to deliver immediate impulse shocks ($\pm 10\,\text{N}$) to verify Shiva's disturbance rejection and balance recovery.
-
-```bash
-# Activate your virtual environment
-source ../.venv/bin/activate
-
-# Run Inverted Pendulum Visualizer (continuous mode)
-python3 test/test_inverted_pendulum.py
-
-# Or run for a fixed episode budget (e.g., 10 episodes)
-python3 test/test_inverted_pendulum.py --episodes 10
-```
-
-### 2. Atari Game (2D Space Interception & Hazard Avoidance)
-* **Game Dynamics**: 2D continuous space interception. Shiva commands $(a_x, a_y)$ continuous thrust vectors to navigate towards collectible green reward orbs ($+10\,\text{pts}$) while dodging red hazard spikes ($-15\,\text{pts}$, 3 lives).
-* **Sensor Rays**: Visual telemetry displays live tracking lines to target orbs and proximity warning lasers for nearby obstacles.
-* **Online Policy Gradient Learning**: Updates 2D navigation weights upon game-over or episode completion to maximize reward returns.
-
-```bash
-# Run Atari Game Visualizer (continuous mode)
-python3 test/test_atari_game.py
-
-# Or run for a fixed episode budget (e.g., 25 episodes)
-python3 test/test_atari_game.py -e 25
-```
-
-### 🎛️ Interactive On-Screen UI Controls
-
-Both test visualizers feature an on-screen top navigation bar:
-
-| UI Button | Shortcut | Description |
-| :--- | :---: | :--- |
-| **`[Mode: AI / Manual]`** | `Tab` | Switch between Shiva Autonomous 5-Node Control and Manual Keyboard control |
-| **`[Train: ON / OFF]`** | `T` | Toggle online policy gradient learning and weight updates on/off |
-| **`[Speed: 1x/2x/5x/MAX]`** | — | Accelerate simulation execution rate (real-time 60 FPS up to unlocked MAX) |
-| **`[Eps: ∞ / 3 / 5 / 10 / 25]`** | — | Dynamically cycle target episode limit during execution |
-| **`[⚡ Push Cart]`** | `P` | Apply an external impulse shock to test disturbance rejection (Inverted Pendulum) |
-| **`[Pause / Resume]`** | `Space` | Pause simulation to inspect state vectors, actions, and telemetry |
-| **`[Reset]`** | `R` | Reset simulation state and start a fresh episode |
-| **`[HUD: ON / OFF]`** | `H` | Toggle consensus telemetry and sensor debug overlays |
-
-### ⚡ Headless Benchmark Mode
-To run automated multi-episode benchmarks without opening a GUI window:
-```bash
-# Benchmark 50 episodes of Inverted Pendulum
-python3 test/test_inverted_pendulum.py --headless --episodes 50
-
-# Benchmark 50 episodes of Atari Game
-python3 test/test_atari_game.py --headless --episodes 50
-```
-
----
-
-# Key Framework Capabilities
-
-### ⚡ Sub-Millisecond & Zero-Allocation Execution
-- **`#[repr(C, align(64))]` Memory Alignment**: `EnvironmentStack` memory buffers are cache-line aligned and stored statically or on the stack.
-- **Zero Dynamic Heap Allocations**: Hot execution paths operate completely without `Vec` or `Box` allocations during real-time loops.
-- **Microsecond Control Loop**: Tailored for high-frequency hardware systems operating at 100 Hz to 10 kHz.
-
-### 🛡️ 3-Phase Safety Consensus Pipeline
-1. **Phase 1: Anomaly Gate (Failure Engine / RND)**
-   - Measures out-of-distribution state prediction error $E(S_t)$ in real time.
-   - If an unexpected state occurs (e.g., sensor failure, extreme aerodynamic disturbance), it immediately **bypasses policy execution** and dispatches a pre-compiled safe emergency recovery action ($a_{\text{emergency}}$).
-2. **Phase 2: Unconstrained Candidate Consensus**
-   - **Fast Decision Engine (SAC)**: Computes baseline motor action $a_{\text{fast}}$ and confidence weight $w_{\text{fast}}$.
-   - **Long Vision Engine (IQN)**: Computes multi-step tail risk (CVaR) to produce a risk-adjusted weight $w_{\text{risk}}$.
-   - **Explorer Engine (TD3 + z)**: Decodes latent skill vectors $z \in \mathbb{R}^{16}$ to compensate for physical drift (e.g., mass loss, friction shift, wind gusts) yielding $a_{\text{explore}}$ and $w_{\text{adapt}}$.
-   - **Normalized Reduction**: Combines proposals without torque loss or signal attenuation.
-3. **Phase 3: Immutable Safety Shield (GuardRail Engine / CPO)**
-   - **Slew-Rate Limiting**: Enforces $|\Delta a_t| \le \Delta_{\text{max}}$ to prevent actuator chatter and mechanical fatigue.
-   - **Hardware Rule-Mask Filtering**: Applies hardware safety interlocks (zeroing out commands on locked/faulted channels).
-   - **Convex Boundary Projection**: Clamps output commands strictly to $[-1.0, 1.0]$.
-   - **Veto Fallback**: Reverts to previous safe state if candidate actions violate hard safety bounds.
-
----
-
-# Decoupled Architecture
-
-Shiva enforces the **Dependency Inversion Principle** across three distinct layers. Domain execution nodes depend *only* on abstract trait contracts, never directly on RL algorithm implementations.
-
-```mermaid
-graph TB
-    subgraph Nodes["Layer 3: src/nodes/ - Domain Layer & Ensemble"]
-        FE["FailureEngineNode (Phase 1)"]
-        FD["FastDecisionNode (Phase 2)"]
-        LV["LongVisionNode (Phase 2)"]
-        EX["ExplorerNode (Phase 2)"]
-        GR["GuardRailNode (Phase 3)"]
-        MO["MothershipOrchestrator"]
-    end
-
-    subgraph Brain["Layer 2: src/brain/ - Middleware & Traits"]
-        AD["AnomalyDetector Trait"]
-        PE["PolicyEvaluator Trait"]
-        RE["RiskEvaluator Trait"]
-        AE["AdaptationEvaluator Trait"]
-        CE["ConstraintEvaluator Trait"]
-    end
-
-    subgraph Algorithms["Layer 1: src/algorithms/ - RL Math"]
-        RND["Random Network Distillation (RND)"]
-        SAC["Soft Actor-Critic (SAC)"]
-        IQN["Implicit Quantile Networks (IQN)"]
-        TD3["TD3 + Latent Skill Vector (z)"]
-        CPO["Constrained Policy Optimization (CPO)"]
-    end
-
-    FE -->|depends on| AD
-    FD -->|depends on| PE
-    LV -->|depends on| RE
-    EX -->|depends on| AE
-    GR -->|depends on| CE
-
-    AD -.->|facade adapter| RND
-    PE -.->|facade adapter| SAC
-    RE -.->|facade adapter| IQN
-    AE -.->|facade adapter| TD3
-    CE -.->|facade adapter| CPO
-```
-
----
-
-# Consensus Pipeline Architecture
-
-```mermaid
-flowchart TD
-
-    ENV["Environment Telemetry (Sensors / IMU)"]
-    ES["EnvironmentStack<br/>(Cache-Line Aligned repr C align 64)"]
-
-    subgraph P1["Phase 1: Anomaly Gate"]
-        FE["Failure Engine<br/>RND Anomaly Detection"]
-    end
-
-    subgraph P2["Phase 2: Candidate Consensus"]
-        FD["Fast Decision Engine<br/>SAC Policy (a_fast, w_fast)"]
-        LV["Long Vision Engine<br/>IQN Tail-Risk (w_risk)"]
-        EX["Explorer Engine<br/>TD3 + z Drift Adaptation (a_explore, w_adapt)"]
-        MERGE["Normalized Weighted Reduction<br/>Candidate Action"]
-    end
-
-    subgraph P3["Phase 3: Immutable Safety Shield"]
-        GR["GuardRail Engine<br/>CPO Safety Filter<br/>• Slew-Rate Limiting<br/>• Hardware Interlock Masking<br/>• Convex Boundary Clamping"]
-    end
-
-    EMG["Emergency Recovery Action<br/>(Safe Deceleration / Thrust Vector Shutoff)"]
-    PREV["Hold Previous Action<br/>(Safety Fallback)"]
-    HW["Final Hardware Dispatch<br/>(Actuator Array [f32; 32])"]
-
-    ENV --> ES
-    ES --> FE
-
-    FE -->|"Out of Distribution"| EMG
-    FE -->|"Nominal Telemetry"| FD
-    FE -->|"Nominal Telemetry"| LV
-    FE -->|"Nominal Telemetry"| EX
-
-    FD --> MERGE
-    LV --> MERGE
-    EX --> MERGE
-
-    MERGE --> GR
-
-    GR -->|"Vetoed"| PREV
-    GR -->|"Safe Projected Command"| HW
-```
-
----
-
-# Codebase Structure
-
-```
-Shiva/
-├── Cargo.toml                  # Rust Crate Manifest (cdylib + staticlib + rlib)
-├── README.md                   # System Architecture & Documentation
-├── bindings/                   # Cross-Language Language Bindings
-│   ├── c/                      # C99 Header (shiva.h)
-│   ├── cpp/                    # C++17 Header-Only Wrapper (shiva.hpp)
-│   └── python/                 # Python C-types Wrapper (shiva.py)
-├── examples/                   # Framework Integration Examples
-│   ├── basic_control_loop.rs   # Rust Control Loop Example
-│   ├── c_example.c             # C Integration Example
-│   ├── cpp_example.cpp         # C++ Integration Example
-│   └── python_example.py       # Python Integration Example
-├── test/                       # Real-Time Visual Test Harnesses
-│   ├── test_inverted_pendulum.py # Cart-Pole Balance & Online Learning Visualizer
-│   └── test_atari_game.py      # Atari 2D Space Interception & Online Learning Visualizer
-└── src/
-    ├── lib.rs                  # Crate Root & Prelude Re-exports
-    ├── config.rs               # Framework Configuration & ShivaBuilder
-    ├── ffi.rs                  # C-ABI Extern FFI Exports (shiva_create, shiva_step, etc.)
-    ├── algorithms/             # Layer 1: Pure RL Mathematical Implementations
-    │   ├── mod.rs
-    │   ├── softActorCriticNetwork.rs   # SAC Policy & Twin Critic
-    │   ├── cpo.rs                      # Constrained Policy Optimization
-    │   ├── implicitQuantileNetworks.rs  # IQN Distributional Quantiles
-    │   ├── td3.rs                      # TD3 + Latent Skill Embeddings (z)
-    │   └── rnd.rs                      # RND Curiosity & Anomaly Detector
-    ├── brain/                  # Layer 2: Middleware & Facade Adapters
-    │   ├── mod.rs
-    │   ├── core/
-    │   │   ├── dto.rs          # Cache-Aligned C DTOs (#[repr(C, align(64))])
-    │   │   └── traits.rs       # Core Trait Interfaces (Policy, Safety, Anomaly)
-    │   ├── policy/             # SacPolicyAdapter
-    │   ├── constraint/         # CpoConstraintAdapter
-    │   ├── risk/               # IqnRiskAdapter
-    │   ├── skill_vault/        # Td3SkillAdapter
-    │   └── anomaly/            # RndAnomalyAdapter
-    ├── environment/            # Memory & Dispatch Buffers
-    │   ├── environmentMatrix.rs # Sliding Window State Store & RBAC Matrix
-    │   └── actuatorSignal.rs   # Hardware Staging & Dispatch Buffer
-    ├── nodes/                  # Layer 3: Domain Execution & Orchestrator
-    │   ├── core/
-    │   │   └── shared_state.rs # EnvironmentStack C-Contiguous Memory
-    │   ├── failure_engine/     # Phase 1: FailureEngineNode
-    │   ├── fast_decision/      # Phase 2: FastDecisionNode
-    │   ├── long_vision/        # Phase 2: LongVisionNode
-    │   ├── explorer/           # Phase 2: ExplorerNode
-    │   ├── guardrail/          # Phase 3: GuardRailNode
-    │   └── orchestrator/       # MothershipOrchestrator Pipeline
-    └── protocol/               # Protocol & Ingestion Interfaces
-        ├── systemSide.rs       # SystemInputDTO
-        ├── shivaSide.rs        # ShivaOutputDTO
-        └── middleMan.rs        # ManInTheMiddle Protocol Manager
-```
-
----
-
-# Contributing
-
-Shiva is an open-source research and engineering framework. We welcome contributions across Robotics, Rocketry, Control Theory, Reinforcement Learning, Real-Time Embedded Systems, and Systems Programming.
+</div>
