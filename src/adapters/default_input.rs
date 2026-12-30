@@ -55,6 +55,22 @@ impl InputAdapter for DefaultInputAdapter {
             }
         }
 
+        // Clean state_stack: replace NaN/Inf with 0.0
+        let mut cleaned_state_stack = raw.state_stack;
+        for val in cleaned_state_stack.iter_mut() {
+            if !val.is_finite() {
+                *val = 0.0;
+            }
+        }
+
+        // Clean action_stack: replace NaN/Inf with 0.0
+        let mut cleaned_action_stack = raw.action_stack;
+        for val in cleaned_action_stack.iter_mut() {
+            if !val.is_finite() {
+                *val = 0.0;
+            }
+        }
+
         // Compute goal-conditioned processed state:
         // First 32 elements: error = state - setpoint
         // Last 32 elements: pass-through
@@ -66,8 +82,8 @@ impl InputAdapter for DefaultInputAdapter {
             processed_state[i] = cleaned_state[i];
         }
 
-        // Clean reward
-        let reward = if raw.previous_rewards.is_nan() {
+        // Clean reward (NaN or Inf -> 0.0)
+        let reward = if !raw.previous_rewards.is_finite() {
             0.0
         } else {
             raw.previous_rewards
@@ -76,8 +92,8 @@ impl InputAdapter for DefaultInputAdapter {
         Ok(AdaptedInput {
             processed_state,
             setpoint: cleaned_setpoint,
-            state_history: raw.state_stack,
-            action_history: raw.action_stack,
+            state_history: cleaned_state_stack,
+            action_history: cleaned_action_stack,
             rule_flags: raw.hard_boundaries,
             reward,
             timestep: raw.timestep,

@@ -47,11 +47,11 @@ impl AnomalyDetector for RndAnomalyAdapter {
         let mut mutable_module = RNDModule::new(self.rnd_module.config.clone());
         let error = mutable_module.compute_intrinsic_reward(current_state);
 
-        let is_ood = error > self.error_threshold;
+        let is_ood = !error.is_finite() || error > self.error_threshold;
         let mut emergency = [0.0f32; 32];
 
         for (i, &prev) in prev_action.iter().take(32).enumerate() {
-            emergency[i] = prev * 0.5;
+            emergency[i] = if prev.is_finite() { prev * 0.5 } else { 0.0 };
         }
 
         AnomalyAssessment {

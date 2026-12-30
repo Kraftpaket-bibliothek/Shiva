@@ -50,8 +50,12 @@ impl RiskEvaluator for IqnRiskAdapter {
             }
         }
 
-        let cvar_score = tail_sum / n_samples;
-        let adjusted_weight = (1.0 + cvar_score * 0.1).clamp(0.0, 1.0);
+        let raw_cvar = tail_sum / n_samples;
+        let (cvar_score, adjusted_weight) = if raw_cvar.is_finite() {
+            (raw_cvar, (1.0 + raw_cvar * 0.1).clamp(0.0, 1.0))
+        } else {
+            (0.0, 0.0)
+        };
 
         RiskAssessment {
             cvar_risk_score: cvar_score,

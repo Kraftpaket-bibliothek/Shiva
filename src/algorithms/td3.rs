@@ -118,13 +118,16 @@ impl SkillBuffer {
     /// WHY: Simple unified API for skill buffer.
     pub fn sample(&mut self, item: Option<SkillTransition>, batch_size: usize) -> Option<Vec<SkillTransition>> {
         if let Some(transition) = item {
+            if self.capacity == 0 {
+                return None;
+            }
             if self.buffer.len() >= self.capacity {
                 self.buffer.remove(0);
             }
             self.buffer.push(transition);
             None
         } else {
-            if self.buffer.len() < batch_size {
+            if batch_size == 0 || self.buffer.len() < batch_size {
                 return None;
             }
             Some(self.buffer.iter().take(batch_size).cloned().collect())
@@ -238,6 +241,9 @@ impl TD3SkillAgent {
     /// 3. Updates actor only every `policy_delay` steps.
     /// WHY: Target policy smoothing reduces variance and prevents policy exploitation of sharp Q-spikes.
     pub fn step(&mut self, batch_size: usize) -> Option<(f32, Option<f32>)> {
+        if batch_size == 0 {
+            return None;
+        }
         let batch = self.replay_buffer.sample(None, batch_size)?;
         self.step_counter += 1;
 
@@ -264,7 +270,7 @@ impl TD3SkillAgent {
         critic_loss /= batch_size as f32;
 
         // Delayed policy updates: \nabla_\phi J = -\frac{1}{N}\sum Q_1(s, z, \pi(s, z))
-        if self.step_counter % self.config.policy_delay == 0 {
+        if self.config.policy_delay > 0 && self.step_counter % self.config.policy_delay == 0 {
             let mut loss_sum = 0.0;
             for trans in batch.iter() {
                 let pred_action = self.actor.predict_action(&trans.state, &trans.skill_z);

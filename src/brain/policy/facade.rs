@@ -43,15 +43,24 @@ impl PolicyEvaluator for SacPolicyAdapter {
 
         // Copy sampled action to fixed-size array without heap allocation
         for (i, &val) in sampled_action.iter().take(32).enumerate() {
-            fixed_action[i] = val;
+            fixed_action[i] = if val.is_finite() { val } else { 0.0 };
         }
 
         // Calculate smooth confidence weight based on action delta relative to prev_action
         let mut diff_sum = 0.0f32;
         for (i, &prev) in prev_action.iter().take(32).enumerate() {
-            diff_sum += (fixed_action[i] - prev).abs();
+            if prev.is_finite() {
+                diff_sum += (fixed_action[i] - prev).abs();
+            } else {
+                diff_sum = f32::NAN;
+                break;
+            }
         }
-        let confidence = (-0.1 * diff_sum).exp().clamp(0.0, 1.0);
+        let confidence = if diff_sum.is_finite() {
+            (-0.1 * diff_sum).exp().clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
 
         PolicyProposal {
             proposed_action: fixed_action,

@@ -209,9 +209,21 @@ impl MothershipOrchestrator {
         //   - Magnitude collapse: if all weights are small, action amplitude would shrink
         //   - Signal attenuation: torque loss from under-weighted proposals
         //   - Unbounded growth: if weights sum > 1.0, action could exceed physical limits
-        let w_fast = env.policy_output.confidence_weight;
-        let w_risk = env.risk_output.risk_adjusted_weight;
-        let w_adapt = env.adaptation_output.adaptation_weight;
+        let w_fast = if env.policy_output.confidence_weight.is_finite() {
+            env.policy_output.confidence_weight.max(0.0)
+        } else {
+            0.0
+        };
+        let w_risk = if env.risk_output.risk_adjusted_weight.is_finite() {
+            env.risk_output.risk_adjusted_weight.max(0.0)
+        } else {
+            0.0
+        };
+        let w_adapt = if env.adaptation_output.adaptation_weight.is_finite() {
+            env.adaptation_output.adaptation_weight.max(0.0)
+        } else {
+            0.0
+        };
 
         // Record consensus weights for diagnostics/observability
         diagnostics.set_consensus_weights(w_fast, w_risk, w_adapt);
@@ -221,14 +233,23 @@ impl MothershipOrchestrator {
         let weight_sum = w_fast + w_risk + w_adapt + epsilon;
 
         for i in 0..32 {
-            let a_fast = env.policy_output.proposed_action[i];
-            let a_explore = env.adaptation_output.adapted_action[i];
+            let a_fast = if env.policy_output.proposed_action[i].is_finite() {
+                env.policy_output.proposed_action[i]
+            } else {
+                0.0
+            };
+            let a_explore = if env.adaptation_output.adapted_action[i].is_finite() {
+                env.adaptation_output.adapted_action[i]
+            } else {
+                0.0
+            };
 
             // Weighted consensus: Fast Decision and Long Vision both vote for a_fast,
             // Explorer votes for a_explore. The risk weight w_risk amplifies or dampens
             // the policy proposal based on trajectory safety assessment.
             let numerator = w_fast * a_fast + w_risk * a_fast + w_adapt * a_explore;
-            env.candidate_action[i] = numerator / weight_sum;
+            let candidate = numerator / weight_sum;
+            env.candidate_action[i] = if candidate.is_finite() { candidate } else { 0.0 };
         }
 
         // ═══════════════════════════════════════════════════════════════

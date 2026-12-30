@@ -128,9 +128,13 @@ impl ShivaRuntime {
         self.env_stack.emergency_reason = None;
         self.env_stack.safety_veto_reason = None;
 
-        // 4. Run orchestrator pipeline
+        // 4. Transition lifecycle to Running on first step and run orchestrator pipeline
+        if self.lifecycle == LifecycleState::Initialized {
+            self.lifecycle = LifecycleState::Running;
+        }
         self.cycle_counter += 1;
         let mut diagnostics = CycleDiagnostics::new(self.cycle_counter, adapted.timestep);
+        diagnostics.lifecycle_state = self.lifecycle.to_string();
         self.orchestrator.execute_cycle(&mut self.env_stack, &mut diagnostics)?;
 
         let final_action = self.env_stack.final_action;
@@ -144,12 +148,12 @@ impl ShivaRuntime {
         // 7. Store diagnostics
         self.last_diagnostics = diagnostics;
 
-        // 8. Build output DTO
+        // 8. Build output DTO with the actual dispatched (clamped/sanitized) action
         Ok(ShivaOutputDTO::new(
             adapted.processed_state,
             adapted.reward,
             adapted.rule_flags,
-            final_action,
+            dispatch_result.dispatched_action,
         ))
     }
 

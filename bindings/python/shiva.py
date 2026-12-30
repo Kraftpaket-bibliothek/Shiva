@@ -8,7 +8,7 @@ import os
 import sys
 from typing import Optional, List, Tuple
 
-# Define SystemInputDTO C-struct
+# Define SystemInputDTO C-struct (832 bytes matching Rust #[repr(C, align(64))])
 class SystemInputDTO(ctypes.Structure):
     _fields_ = [
         ("state", ctypes.c_float * 64),
@@ -18,15 +18,17 @@ class SystemInputDTO(ctypes.Structure):
         ("hard_boundaries", ctypes.c_uint8 * 32),
         ("previous_rewards", ctypes.c_float),
         ("timestep", ctypes.c_uint64),
+        ("_padding", ctypes.c_uint8 * 16),
     ]
 
-# Define ShivaOutputDTO C-struct
+# Define ShivaOutputDTO C-struct (448 bytes matching Rust #[repr(C, align(64))])
 class ShivaOutputDTO(ctypes.Structure):
     _fields_ = [
         ("state", ctypes.c_float * 64),
         ("reward", ctypes.c_float),
         ("mask", ctypes.c_uint8 * 32),
         ("final_action", ctypes.c_float * 32),
+        ("_padding", ctypes.c_uint8 * 28),
     ]
 
 def _load_library() -> ctypes.CDLL:

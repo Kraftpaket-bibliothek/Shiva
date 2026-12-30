@@ -207,52 +207,47 @@ fn test_lifecycle_transition_error() {
 
 #[test]
 fn test_cycle_counter_increments() {
-    let result = ShivaBuilder::new().build();
-    if let Ok(mut runtime) = result {
-        let input = SystemInputDTO::default();
-        let _ = runtime.step(input);
-        assert_eq!(runtime.cycle_counter(), 1);
+    let mut runtime = ShivaBuilder::new().build().expect("Builder should succeed");
+    let input = SystemInputDTO::default();
+    let out1 = runtime.step(input);
+    assert!(out1.is_ok(), "First step should succeed");
+    assert_eq!(runtime.cycle_counter(), 1);
 
-        let input2 = SystemInputDTO::default();
-        let _ = runtime.step(input2);
-        assert_eq!(runtime.cycle_counter(), 2);
-    }
+    let input2 = SystemInputDTO::default();
+    let out2 = runtime.step(input2);
+    assert!(out2.is_ok(), "Second step should succeed");
+    assert_eq!(runtime.cycle_counter(), 2);
 }
 
 #[test]
 fn test_nan_input_sanitized() {
-    let result = ShivaBuilder::new().build();
-    if let Ok(mut runtime) = result {
-        let mut input = SystemInputDTO::default();
-        input.state[0] = f32::NAN;
-        input.state[1] = f32::INFINITY;
-        input.previous_rewards = f32::NAN;
+    let mut runtime = ShivaBuilder::new().build().expect("Builder should succeed");
+    let mut input = SystemInputDTO::default();
+    input.state[0] = f32::NAN;
+    input.state[1] = f32::INFINITY;
+    input.previous_rewards = f32::NAN;
 
-        let output = runtime.step(input);
-        if let Ok(out) = output {
-            // All output values should be finite
-            for &val in out.final_action.iter() {
-                assert!(val.is_finite(), "Output action contains non-finite value");
-            }
-            for &val in out.state.iter() {
-                assert!(val.is_finite(), "Output state contains non-finite value");
-            }
-        }
+    let out = runtime.step(input).expect("Step with NaN/Inf input should succeed");
+    // All output values should be finite
+    for &val in out.final_action.iter() {
+        assert!(val.is_finite(), "Output action contains non-finite value");
     }
+    for &val in out.state.iter() {
+        assert!(val.is_finite(), "Output state contains non-finite value");
+    }
+    assert!(out.reward.is_finite(), "Output reward contains non-finite value");
 }
 
 #[test]
 fn test_multiple_sequential_cycles() {
-    let result = ShivaBuilder::new().build();
-    if let Ok(mut runtime) = result {
-        for i in 0..100u64 {
-            let mut input = SystemInputDTO::default();
-            input.timestep = i;
-            let output = runtime.step(input);
-            assert!(output.is_ok(), "Cycle {} should not fail", i);
-        }
-        assert_eq!(runtime.cycle_counter(), 100);
+    let mut runtime = ShivaBuilder::new().build().expect("Builder should succeed");
+    for i in 0..100u64 {
+        let mut input = SystemInputDTO::default();
+        input.timestep = i;
+        let output = runtime.step(input);
+        assert!(output.is_ok(), "Cycle {} should not fail", i);
     }
+    assert_eq!(runtime.cycle_counter(), 100);
 }
 
 // ═══════════════════════════════════════════════════════════════

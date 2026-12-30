@@ -16,29 +16,43 @@
 extern "C" {
 #endif
 
+#if defined(__cplusplus) && __cplusplus >= 201103L
+#  define SHIVA_ALIGN64 alignas(64)
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#  define SHIVA_ALIGN64 _Alignas(64)
+#elif defined(__GNUC__) || defined(__clang__)
+#  define SHIVA_ALIGN64 __attribute__((aligned(64)))
+#elif defined(_MSC_VER)
+#  define SHIVA_ALIGN64 __declspec(align(64))
+#else
+#  define SHIVA_ALIGN64
+#endif
+
 /**
  * SystemInputDTO — Input telemetry packet received from hardware sensors.
- * Memory layout aligned to 64 bytes for cache-line & SIMD performance.
+ * Memory layout matches Rust `#[repr(C, align(64))]` (832 bytes, 64-byte aligned).
  */
 typedef struct {
-    float state[64];            /* Sensor telemetry / state observation S_t */
-    float setpoint[32];         /* Target control setpoint / desired trajectory */
-    float state_stack[64];      /* Recent state history window */
-    float action_stack[32];     /* Recent action history window */
-    uint8_t hard_boundaries[32];/* Hardware safety interlocks (1 = fault, 0 = legal) */
-    float previous_rewards;     /* Sensor reward feedback scalar */
-    uint64_t timestep;          /* Monotonic cycle timestamp */
+    SHIVA_ALIGN64 float state[64]; /* Sensor telemetry / state observation S_t */
+    float setpoint[32];            /* Target control setpoint / desired trajectory */
+    float state_stack[64];         /* Recent state history window */
+    float action_stack[32];        /* Recent action history window */
+    uint8_t hard_boundaries[32];   /* Hardware safety interlocks (1 = fault, 0 = legal) */
+    float previous_rewards;        /* Sensor reward feedback scalar */
+    uint64_t timestep;             /* Monotonic cycle timestamp */
+    uint8_t _pad[16];              /* Explicit tail padding to 832 bytes */
 } SystemInputDTO;
 
 /**
  * ShivaOutputDTO — Safe control packet dispatched back to physical actuators.
- * Memory layout aligned to 64 bytes.
+ * Memory layout matches Rust `#[repr(C, align(64))]` (448 bytes, 64-byte aligned).
  */
 typedef struct {
-    float state[64];            /* Goal-conditioned processed state */
-    float reward;               /* Evaluated step reward scalar */
-    uint8_t mask[32];           /* Active safety rule bitmask */
-    float final_action[32];     /* Dispatched motor / thruster commands a*_t */
+    SHIVA_ALIGN64 float state[64]; /* Goal-conditioned processed state */
+    float reward;                  /* Evaluated step reward scalar */
+    uint8_t mask[32];              /* Active safety rule bitmask */
+    float final_action[32];        /* Dispatched motor / thruster commands a*_t */
+    uint8_t _pad[28];              /* Explicit tail padding to 448 bytes */
 } ShivaOutputDTO;
 
 /** Opaque handle to a Shiva runtime engine instance */

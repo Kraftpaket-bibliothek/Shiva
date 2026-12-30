@@ -108,13 +108,16 @@ impl ConstraintBuffer {
     /// WHY: Simple unified API for buffer interaction.
     pub fn sample_batch(&mut self, item: Option<SafetyTransition>, batch_size: usize) -> Option<Vec<SafetyTransition>> {
         if let Some(transition) = item {
+            if self.capacity == 0 {
+                return None;
+            }
             if self.buffer.len() >= self.capacity {
                 self.buffer.remove(0);
             }
             self.buffer.push(transition);
             None
         } else {
-            if self.buffer.len() < batch_size {
+            if batch_size == 0 || self.buffer.len() < batch_size {
                 return None;
             }
             Some(self.buffer.iter().take(batch_size).cloned().collect())
@@ -218,6 +221,9 @@ impl ConstrainedPolicyOptimizer {
     /// 3. Validates \bar{J}^C \le d_k before executing dual update step.
     /// WHY: Ensures the policy improves performance without violating safety rules.
     pub fn step(&mut self, batch_size: usize) -> Option<(f32, f32)> {
+        if batch_size == 0 {
+            return None;
+        }
         let batch = self.buffer.sample_batch(None, batch_size)?;
 
         let mut total_reward_advantage = 0.0;

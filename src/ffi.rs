@@ -60,9 +60,14 @@ pub extern "C" fn shiva_create(
     max_signal: f32,
 ) -> ShivaHandle {
     let result = catch_unwind(AssertUnwindSafe(|| {
+        if !min_signal.is_finite() || !max_signal.is_finite() {
+            return std::ptr::null_mut();
+        }
         let rows = if matrix_rows == 0 { 20 } else { matrix_rows };
         let (min, max) = if (min_signal - max_signal).abs() < f32::EPSILON {
             (-1.0, 1.0)
+        } else if min_signal > max_signal {
+            return std::ptr::null_mut();
         } else {
             (min_signal, max_signal)
         };
@@ -84,7 +89,7 @@ pub extern "C" fn shiva_create(
 /// # Safety
 /// `handle` must be a valid pointer returned by `shiva_create` or NULL.
 #[no_mangle]
-pub extern "C" fn shiva_destroy(handle: ShivaHandle) {
+pub unsafe extern "C" fn shiva_destroy(handle: ShivaHandle) {
     if handle.is_null() {
         return;
     }
@@ -102,13 +107,18 @@ pub extern "C" fn shiva_destroy(handle: ShivaHandle) {
 /// * `input` - Pointer to `SystemInputDTO` packet
 /// * `output` - Pointer to `ShivaOutputDTO` struct where results will be written
 ///
+/// # Safety
+/// Non-null `handle` must be a valid pointer returned by `shiva_create`.
+/// Non-null `input` and `output` must point to valid `SystemInputDTO` (832 bytes)
+/// and `ShivaOutputDTO` (448 bytes) buffers respectively.
+///
 /// # Returns
 /// * `0` on success
 /// * `-1` if handle is NULL
 /// * `-2` if input or output pointer is NULL
 /// * `-3` if a runtime panic occurred
 #[no_mangle]
-pub extern "C" fn shiva_step(
+pub unsafe extern "C" fn shiva_step(
     handle: ShivaHandle,
     input: *const SystemInputDTO,
     output: *mut ShivaOutputDTO,
@@ -122,9 +132,9 @@ pub extern "C" fn shiva_step(
 
     let result = catch_unwind(AssertUnwindSafe(|| unsafe {
         let shiva = &mut *handle;
-        let in_dto = *input;
+        let in_dto = std::ptr::read_unaligned(input);
         let out_dto = shiva.counter(in_dto);
-        *output = out_dto;
+        std::ptr::write_unaligned(output, out_dto);
     }));
 
     match result {
@@ -136,13 +146,13 @@ pub extern "C" fn shiva_step(
 /// Initializes a `SystemInputDTO` struct to default safe values.
 ///
 /// # Safety
-/// `input` pointer must not be NULL.
+/// Non-null `input` must point to a writable `SystemInputDTO` (832 bytes) buffer.
 #[no_mangle]
-pub extern "C" fn shiva_default_input(input: *mut SystemInputDTO) {
+pub unsafe extern "C" fn shiva_default_input(input: *mut SystemInputDTO) {
     if input.is_null() {
         return;
     }
     unsafe {
-        *input = SystemInputDTO::default();
+        std::ptr::write_unaligned(input, SystemInputDTO::default());
     }
 }
