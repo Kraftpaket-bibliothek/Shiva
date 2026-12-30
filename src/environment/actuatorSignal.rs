@@ -62,10 +62,16 @@ impl ActuatorSignal {
 
 
     /// 2b. write: Method to stage an action signal array into the actuator output buffer.
-    /// Clamps input signals to configured range [min_signal, max_signal].
+    /// Sanitizes NaN values and clamps input signals to configured range [min_signal, max_signal].
     pub fn write(&mut self, action_signal: &[f32; 32]) {
-        for i in 0..self.config.channel_count {
-            let clamped = action_signal[i].clamp(self.config.min_signal, self.config.max_signal);
+        let count = self.config.channel_count.min(self.staged_signal.len());
+        for i in 0..count {
+            let val = if action_signal[i].is_nan() {
+                0.0
+            } else {
+                action_signal[i]
+            };
+            let clamped = val.clamp(self.config.min_signal, self.config.max_signal);
             self.staged_signal[i] = clamped;
         }
         self.is_ready = true;

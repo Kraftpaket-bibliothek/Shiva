@@ -117,7 +117,7 @@ impl EnvironmentMatrix {
     pub fn pushRowToMatrix(&mut self, action: [f32; 32], reward: f32, mask: [u8; 32]) {
         let idx = self.head % self.max_rows;
         self.buffer[idx] = MatrixRow { action, reward, mask };
-        self.head += 1;
+        self.head = (idx + 1) % self.max_rows;
         if self.len < self.max_rows {
             self.len += 1;
         }

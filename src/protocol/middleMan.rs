@@ -151,13 +151,27 @@ impl ManInTheMiddle {
             }
         }
 
+        let mut cleaned_state_stack = input.state_stack;
+        for val in cleaned_state_stack.iter_mut() {
+            if !val.is_finite() {
+                *val = 0.0;
+            }
+        }
+
+        let mut cleaned_action_stack = input.action_stack;
+        for val in cleaned_action_stack.iter_mut() {
+            if !val.is_finite() {
+                *val = 0.0;
+            }
+        }
+
         self.current_input = SystemInputDTO {
             state: cleaned_state,
             setpoint: cleaned_setpoint,
-            state_stack: input.state_stack,
-            action_stack: input.action_stack,
+            state_stack: cleaned_state_stack,
+            action_stack: cleaned_action_stack,
             hard_boundaries: input.hard_boundaries,
-            previous_rewards: if input.previous_rewards.is_nan() { 0.0 } else { input.previous_rewards },
+            previous_rewards: if !input.previous_rewards.is_finite() { 0.0 } else { input.previous_rewards },
             timestep: input.timestep,
         };
     }
@@ -208,11 +222,13 @@ impl ManInTheMiddle {
         let final_action = self.env_stack.final_action;
 
         // 5. Write final safe action command to ActuatorSignal buffer & send to system
+        let mut dispatched_action = final_action;
         self.actuator_signal.write(&final_action);
         match self.actuator_signal.finalSendToSystem() {
-            Ok(_dispatched) => {
-                // FIX: Update prev_action AFTER successful dispatch
-                self.env_stack.prev_action = final_action;
+            Ok(dispatched) => {
+                // FIX: Update prev_action and output with the actual clamped/dispatched action
+                self.env_stack.prev_action = dispatched;
+                dispatched_action = dispatched;
             }
             Err(_e) => {
                 // In legacy API, log but don't propagate.
@@ -220,7 +236,7 @@ impl ManInTheMiddle {
             }
         }
 
-        (processed_state, reward, mask, final_action)
+        (processed_state, reward, mask, dispatched_action)
     }
 
     /// 3d. _output (Private/Internal): Packages results into ShivaOutputDTO.
