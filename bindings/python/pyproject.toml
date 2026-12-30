@@ -21,8 +21,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-"Homepage" = "https://github.com/Aditya-B-007/Shiva"
-"Bug Tracker" = "https://github.com/Aditya-B-007/Shiva/issues"
+"Homepage" = "https://github.com/Kraftpaket-bibliothek/Shiva"
+"Bug Tracker" = "https://github.com/Kraftpaket-bibliothek/Shiva/issues"
 
 [tool.setuptools]
 py-modules = ["shiva"]

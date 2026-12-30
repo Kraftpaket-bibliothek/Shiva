@@ -196,16 +196,18 @@ fn test_anomaly_detector_emergency_action() {
 
     let assessment = adapter.detect_anomaly(&state, &prev_action);
 
-    if assessment.is_out_of_distribution {
-        // Emergency action should be 0.5 × prev_action
-        for i in 0..32 {
-            let expected = prev_action[i] * 0.5;
-            assert!(
-                (assessment.emergency_action[i] - expected).abs() < 1e-6,
-                "Emergency action[{}] should be 0.5 * prev_action[{}]",
-                i, i
-            );
-        }
+    assert!(
+        assessment.is_out_of_distribution,
+        "Expected OOD detection with negative threshold"
+    );
+    // Emergency action should be 0.5 × prev_action
+    for i in 0..32 {
+        let expected = prev_action[i] * 0.5;
+        assert!(
+            (assessment.emergency_action[i] - expected).abs() < 1e-6,
+            "Emergency action[{}] should be 0.5 * prev_action[{}]",
+            i, i
+        );
     }
 }
 

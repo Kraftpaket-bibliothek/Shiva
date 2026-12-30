@@ -15,6 +15,7 @@ include_directories(
 add_library(shiva_cpp INTERFACE)
 target_include_directories(shiva_cpp INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/bindings/cpp>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/bindings/c>
     $<INSTALL_INTERFACE:include>
 )
 

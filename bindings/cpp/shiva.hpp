@@ -8,8 +8,13 @@
 #ifndef SHIVA_HPP
 #define SHIVA_HPP
 
-#include "../c/shiva.h"
+#if defined(__has_include) && __has_include("shiva.h")
+#  include "shiva.h"
+#else
+#  include "../c/shiva.h"
+#endif
 #include <stdexcept>
+#include <string>
 #include <vector>
 #include <array>
 #include <memory>
