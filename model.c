@@ -237,18 +237,6 @@ void free_reasoning_workspace(ReasoningWorkspace *ws) {
 
 //=========== All mathematical functions ============
 
-void matrix_multiply(float *C, const float *A, const float *B, int M, int K, int N) {
-    memset(C, 0, (size_t)M * (size_t)N * sizeof(float));
-    for (int i = 0; i < M; i++) {
-        for (int k = 0; k < K; k++) {
-            float a_ik = A[i * K + k];
-            for (int j = 0; j < N; j++) {
-                C[i * N + j] += a_ik * B[k * N + j];
-            }
-        }
-    }
-}
-
 // Cache-tiled matrix multiplication: C[M x N] = A[M x K] * B[K x N]
 void matrix_multiply_tiled(
     float * restrict C,
@@ -277,28 +265,6 @@ void matrix_multiply_tiled(
                     }
                 }
             }
-        }
-    }
-}
-
-void apply_layer_norm(float *out, const float *x, const float *gamma, const float *beta, int rows, int d) {
-    for (int i = 0; i < rows; i++) {
-        const float *row = x + i * d;
-        float *out_row = out + i * d;
-
-        float mean = 0.0f;
-        for (int j = 0; j < d; j++) mean += row[j];
-        mean /= (float)d;
-
-        float var = 0.0f;
-        for (int j = 0; j < d; j++) {
-            float diff = row[j] - mean;
-            var += diff * diff;
-        }
-        float inv_std = 1.0f / sqrtf(var / (float)d + 1e-5f);
-
-        for (int j = 0; j < d; j++) {
-            out_row[j] = ((row[j] - mean) * inv_std) * gamma[j] + beta[j];
         }
     }
 }
@@ -338,22 +304,6 @@ void apply_residual_layer_norm(
         for (int j = 0; j < d; j++) {
             out_row[j] = ((out_row[j] - mean) * inv_std) * gamma[j] + beta[j];
         }
-    }
-}
-
-void apply_softmax(float *x, int rows, int cols) {
-    for (int i = 0; i < rows; i++) {
-        float *row = x + i * cols;
-        float max_val = row[0];
-        for (int j = 1; j < cols; j++) {
-            if (row[j] > max_val) max_val = row[j];
-        }
-        float sum = 0.0f;
-        for (int j = 0; j < cols; j++) {
-            row[j] = expf(row[j] - max_val);
-            sum += row[j];
-        }
-        for (int j = 0; j < cols; j++) row[j] /= sum;
     }
 }
 
@@ -400,7 +350,6 @@ void compute_attention_scores_interleaved(
         }
     }
 }
-
 // Computes attn_out[i] = sum_j scores[i, j] * V_j from interleaved qkv_buf ([seq_len x 3d]).
 void compute_attention_values_interleaved(
     float * restrict attn_out,
@@ -432,20 +381,6 @@ float silu(float x) {
 
 float sigmoid_activation(float x) {
     return 1.0f / (1.0f + expf(-x));
-}
-
-// Computes C = A * B^T (A: [M x K], B: [N x K], C: [M x N])
-void matrix_multiply_transpose_b(float *C, const float *A, const float *B, int M, int K, int N) {
-    memset(C, 0, (size_t)M * (size_t)N * sizeof(float));
-    for (int i = 0; i < M; i++) {
-        for (int j = 0; j < N; j++) {
-            float sum = 0.0f;
-            for (int k = 0; k < K; k++) {
-                sum += A[i * K + k] * B[j * K + k];
-            }
-            C[i * N + j] = sum;
-        }
-    }
 }
 
 //=========================================
