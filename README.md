@@ -9,7 +9,7 @@
 ![Written in C](https://img.shields.io/badge/Written%20in-C-00599C?style=for-the-badge&logo=c&logoColor=white)
 ![Flagship Physical AI Model](https://img.shields.io/badge/Flagship-Physical%20AI%20Model-FF6B35?style=for-the-badge)
 
-A ~10M-parameter recurrent reasoning model written in pure C for micro robots.
+A ~10M-parameter recurrent reasoning model written in pure C for a micro round robot shaped as a ball.
 
 </div>
 
@@ -139,3 +139,17 @@ Splitting a loop across CPU cores helps on large tensors, **but** waking up work
 - State accumulation: only go parallel when `total_len * d >= 256`.
 
 **Example:** The final classification head multiplies `[1 × d] × [d × num_classes]`. Because `M = 1 < 16`, it runs immediately on the current thread instead of wasting time syncing other cores.
+
+---
+
+## Robot Structure
+
+The physical robot is a **tennis-ball-sized (~68 mm) rolling sphere** designed so only the outer shell rotates while the internal electronics remain horizontal via passive gravity stabilization. Parametric 3D CAD models live in [`CAD/`](./CAD/README.md) (open [`CAD/assembly.scad`](./CAD/assembly.scad) in OpenSCAD for a labeled cutaway view).
+
+* **Outer Shell (`68 mm OD / 63 mm ID`):** Two-half clear polycarbonate/PETG sphere with a tongue-and-groove seam, allowing internal optical sensors to see surroundings in any rolling direction.
+* **Drive & Passive Stabilization:** An internal 2-wheel differential cart (`2× N20` micro gearmotors with `22 mm` wheels) drives against the bottom inner wall while a top spring-loaded `6 mm` caster ball maintains traction against the upper inner wall. A `1S 500 mAh` LiPo battery sits at the very bottom as a low-CG counterweight to keep the inner cradle horizontal.
+* **Horizontal Electronics Deck:**
+  * **Compute:** `Seeed Studio XIAO ESP32S3` (Wi-Fi/BLE, 8 MB PSRAM, built-in LiPo charger)
+  * **Motor Driver:** `DRV8833` dual H-bridge
+  * **Motion & Stability:** 6-axis IMU (`MPU6050` / `ICM-42688`) for tilt, rolling feedback, and collision detection
+  * **Surrounding Awareness:** `4× VL53L0X` ToF laser distance sensors mounted at `0° / 90° / 180° / 270°` around the deck perimeter
