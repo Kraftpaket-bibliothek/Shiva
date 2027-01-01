@@ -6,6 +6,41 @@
 #include <stdio.h>
 
 #define MATMUL_TILE_SIZE 32
+#define CAMEL_WEIGHTS_MAGIC   0x43414D4C /* "CAML" */
+#define CAMEL_WEIGHTS_VERSION 1
+
+static void scale_query_weights(ReasoningEncoder *model, float factor) {
+    int d = model->model_embedding_dimension;
+    int qkv_cols = 3 * d;
+    for (int i = 0; i < d; i++) {
+        float *row = &model->attention_qkv_weight_matrix[i * qkv_cols];
+        for (int j = 0; j < d; j++) {
+            row[j] *= factor;
+        }
+    }
+}
+
+static int has_all_model_buffers(const ReasoningEncoder *model) {
+    return model->sensor_input_projection_weights &&
+           model->sensor_input_projection_bias &&
+           model->position_embedding_matrix &&
+           model->thinking_embedding_matrix &&
+           model->recurrence_step_embedding_matrix &&
+           model->attention_qkv_weight_matrix &&
+           model->attention_output_weight_matrix &&
+           model->attention_layer_norm_gamma &&
+           model->attention_layer_norm_beta &&
+           model->feed_forward_first_layer_weights &&
+           model->feed_forward_first_layer_bias &&
+           model->feed_forward_second_layer_weights &&
+           model->feed_forward_second_layer_bias &&
+           model->feed_forward_layer_norm_gamma &&
+           model->feed_forward_layer_norm_beta &&
+           model->halting_mechanism_weight_vector &&
+           model->halting_mechanism_bias_scalar &&
+           model->classification_head_weights &&
+           model->classification_head_bias;
+}
 
 // Build the encoder model
 
@@ -84,31 +119,204 @@ ReasoningEncoder* create_reasoning_encoder(
     model->classification_head_weights = alloc_xavier(d_model, num_classes);
     model->classification_head_bias = alloc_const(num_classes, 0.0f);
 
-    if (!model->sensor_input_projection_weights || !model->sensor_input_projection_bias ||
-        !model->position_embedding_matrix ||
-        !model->thinking_embedding_matrix || !model->recurrence_step_embedding_matrix ||
-        !model->attention_qkv_weight_matrix || !model->attention_output_weight_matrix ||
-        !model->attention_layer_norm_gamma || !model->attention_layer_norm_beta ||
-        !model->feed_forward_first_layer_weights || !model->feed_forward_first_layer_bias ||
-        !model->feed_forward_second_layer_weights || !model->feed_forward_second_layer_bias ||
-        !model->feed_forward_layer_norm_gamma || !model->feed_forward_layer_norm_beta ||
-        !model->halting_mechanism_weight_vector || !model->halting_mechanism_bias_scalar ||
-        !model->classification_head_weights || !model->classification_head_bias) {
+    if (!has_all_model_buffers(model)) {
         free_reasoning_encoder(model);
         return NULL;
     }
 
     // Pre-scale the W_q slice (columns [0..d_model)) by 1 / sqrt(d_model)
-    float q_scale = 1.0f / sqrtf((float)d_model);
-    int qkv_cols = 3 * d_model;
-    for (int i = 0; i < d_model; i++) {
-        float *row = &model->attention_qkv_weight_matrix[i * qkv_cols];
-        for (int j = 0; j < d_model; j++) {
-            row[j] *= q_scale;
-        }
-    }
+    scale_query_weights(model, 1.0f / sqrtf((float)d_model));
 
     return model;
+}
+
+static float* alloc_copy_floats(const uint8_t **cursor, size_t count) {
+    size_t bytes = count * sizeof(float);
+    float *ptr = (float *)malloc(bytes);
+    if (!ptr) return NULL;
+    memcpy(ptr, *cursor, bytes);
+    *cursor += bytes;
+    return ptr;
+}
+
+ReasoningEncoder* load_reasoning_encoder_from_memory(const uint8_t *data, size_t size) {
+    if (!data || size < 9 * sizeof(int32_t)) return NULL;
+
+    int32_t header[9];
+    memcpy(header, data, sizeof(header));
+    if (header[0] != CAMEL_WEIGHTS_MAGIC || header[1] != CAMEL_WEIGHTS_VERSION) {
+        return NULL;
+    }
+
+    int sensor_dim   = (int)header[2];
+    int d_model      = (int)header[3];
+    int d_ff         = (int)header[4];
+    int think_tokens = (int)header[5];
+    int max_seq_len  = (int)header[6];
+    int max_steps    = (int)header[7];
+    int num_classes  = (int)header[8];
+
+    if (sensor_dim <= 0 || d_model <= 0 || d_ff <= 0 ||
+        think_tokens <= 0 || max_seq_len <= 0 || max_steps <= 0 || num_classes <= 0) {
+        return NULL;
+    }
+
+    size_t n_sensor_w = (size_t)sensor_dim * (size_t)d_model;
+    size_t n_pos      = (size_t)max_seq_len * (size_t)d_model;
+    size_t n_think    = (size_t)think_tokens * (size_t)d_model;
+    size_t n_step     = (size_t)max_steps * (size_t)d_model;
+    size_t n_qkv      = (size_t)d_model * 3 * (size_t)d_model;
+    size_t n_wo       = (size_t)d_model * (size_t)d_model;
+    size_t n_ff1      = (size_t)d_model * (size_t)d_ff;
+    size_t n_ff2      = (size_t)d_ff * (size_t)d_model;
+    size_t n_cls_w    = (size_t)d_model * (size_t)num_classes;
+
+    size_t total_floats =
+        n_sensor_w + (size_t)d_model + n_pos + n_think + n_step +
+        n_qkv + n_wo + 2 * (size_t)d_model +
+        n_ff1 + (size_t)d_ff + n_ff2 + (size_t)d_model + 2 * (size_t)d_model +
+        (size_t)d_model + 1 + n_cls_w + (size_t)num_classes;
+
+    if (size != sizeof(header) + total_floats * sizeof(float)) {
+        return NULL;
+    }
+
+    ReasoningEncoder *model = (ReasoningEncoder *)calloc(1, sizeof(ReasoningEncoder));
+    if (!model) return NULL;
+
+    model->sensor_feature_dimension      = sensor_dim;
+    model->model_embedding_dimension     = d_model;
+    model->feed_forward_hidden_dimension = d_ff;
+    model->thinking_token_count          = think_tokens;
+    model->max_sequence_length           = max_seq_len;
+    model->maximum_recurrence_steps      = max_steps;
+    model->output_classification_count   = num_classes;
+
+    const uint8_t *cur = data + sizeof(header);
+    model->sensor_input_projection_weights  = alloc_copy_floats(&cur, n_sensor_w);
+    model->sensor_input_projection_bias     = alloc_copy_floats(&cur, (size_t)d_model);
+    model->position_embedding_matrix        = alloc_copy_floats(&cur, n_pos);
+    model->thinking_embedding_matrix        = alloc_copy_floats(&cur, n_think);
+    model->recurrence_step_embedding_matrix = alloc_copy_floats(&cur, n_step);
+
+    model->attention_qkv_weight_matrix      = alloc_copy_floats(&cur, n_qkv);
+    model->attention_output_weight_matrix   = alloc_copy_floats(&cur, n_wo);
+    model->attention_layer_norm_gamma       = alloc_copy_floats(&cur, (size_t)d_model);
+    model->attention_layer_norm_beta        = alloc_copy_floats(&cur, (size_t)d_model);
+
+    model->feed_forward_first_layer_weights  = alloc_copy_floats(&cur, n_ff1);
+    model->feed_forward_first_layer_bias     = alloc_copy_floats(&cur, (size_t)d_ff);
+    model->feed_forward_second_layer_weights = alloc_copy_floats(&cur, n_ff2);
+    model->feed_forward_second_layer_bias    = alloc_copy_floats(&cur, (size_t)d_model);
+    model->feed_forward_layer_norm_gamma     = alloc_copy_floats(&cur, (size_t)d_model);
+    model->feed_forward_layer_norm_beta      = alloc_copy_floats(&cur, (size_t)d_model);
+
+    model->halting_mechanism_weight_vector   = alloc_copy_floats(&cur, (size_t)d_model);
+    model->halting_mechanism_bias_scalar     = alloc_copy_floats(&cur, 1);
+    model->classification_head_weights       = alloc_copy_floats(&cur, n_cls_w);
+    model->classification_head_bias          = alloc_copy_floats(&cur, (size_t)num_classes);
+
+    if (!has_all_model_buffers(model)) {
+        free_reasoning_encoder(model);
+        return NULL;
+    }
+
+    // Binary file stores unscaled W_q; pre-scale once on load.
+    scale_query_weights(model, 1.0f / sqrtf((float)d_model));
+    return model;
+}
+
+ReasoningEncoder* load_reasoning_encoder_from_file(const char *path) {
+    if (!path) return NULL;
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+    long fsize = ftell(f);
+    if (fsize <= 0 || fseek(f, 0, SEEK_SET) != 0) { fclose(f); return NULL; }
+
+    uint8_t *buf = (uint8_t *)malloc((size_t)fsize);
+    if (!buf) { fclose(f); return NULL; }
+
+    size_t nread = fread(buf, 1, (size_t)fsize, f);
+    fclose(f);
+
+    ReasoningEncoder *model = (nread == (size_t)fsize)
+        ? load_reasoning_encoder_from_memory(buf, (size_t)fsize)
+        : NULL;
+    free(buf);
+    return model;
+}
+
+static int write_floats(FILE *f, const float *ptr, size_t count) {
+    return fwrite(ptr, sizeof(float), count, f) == count ? 0 : -1;
+}
+
+int save_reasoning_encoder_to_file(const ReasoningEncoder *model, const char *path) {
+    if (!model || !path || !has_all_model_buffers(model)) return -1;
+
+    FILE *f = fopen(path, "wb");
+    if (!f) return -1;
+
+    int32_t header[9] = {
+        CAMEL_WEIGHTS_MAGIC,
+        CAMEL_WEIGHTS_VERSION,
+        model->sensor_feature_dimension,
+        model->model_embedding_dimension,
+        model->feed_forward_hidden_dimension,
+        model->thinking_token_count,
+        model->max_sequence_length,
+        model->maximum_recurrence_steps,
+        model->output_classification_count
+    };
+    if (fwrite(header, sizeof(header), 1, f) != 1) { fclose(f); return -1; }
+
+    int d      = model->model_embedding_dimension;
+    int d_ff   = model->feed_forward_hidden_dimension;
+    int s_dim  = model->sensor_feature_dimension;
+    int l_max  = model->max_sequence_length;
+    int k_thk  = model->thinking_token_count;
+    int t_max  = model->maximum_recurrence_steps;
+    int n_cls  = model->output_classification_count;
+
+    int err = 0;
+    err |= write_floats(f, model->sensor_input_projection_weights, (size_t)s_dim * (size_t)d);
+    err |= write_floats(f, model->sensor_input_projection_bias, (size_t)d);
+    err |= write_floats(f, model->position_embedding_matrix, (size_t)l_max * (size_t)d);
+    err |= write_floats(f, model->thinking_embedding_matrix, (size_t)k_thk * (size_t)d);
+    err |= write_floats(f, model->recurrence_step_embedding_matrix, (size_t)t_max * (size_t)d);
+
+    // Un-scale W_q slice while writing so saved files match raw PyTorch/JAX exports.
+    float unscale = sqrtf((float)d);
+    float *q_row_buf = (float *)malloc((size_t)d * sizeof(float));
+    if (!q_row_buf) { fclose(f); return -1; }
+    int qkv_cols = 3 * d;
+    for (int i = 0; i < d && !err; i++) {
+        const float *row = &model->attention_qkv_weight_matrix[i * qkv_cols];
+        for (int j = 0; j < d; j++) q_row_buf[j] = row[j] * unscale;
+        err |= write_floats(f, q_row_buf, (size_t)d);
+        err |= write_floats(f, &row[d], (size_t)(2 * d));
+    }
+    free(q_row_buf);
+
+    err |= write_floats(f, model->attention_output_weight_matrix, (size_t)d * (size_t)d);
+    err |= write_floats(f, model->attention_layer_norm_gamma, (size_t)d);
+    err |= write_floats(f, model->attention_layer_norm_beta, (size_t)d);
+
+    err |= write_floats(f, model->feed_forward_first_layer_weights, (size_t)d * (size_t)d_ff);
+    err |= write_floats(f, model->feed_forward_first_layer_bias, (size_t)d_ff);
+    err |= write_floats(f, model->feed_forward_second_layer_weights, (size_t)d_ff * (size_t)d);
+    err |= write_floats(f, model->feed_forward_second_layer_bias, (size_t)d);
+    err |= write_floats(f, model->feed_forward_layer_norm_gamma, (size_t)d);
+    err |= write_floats(f, model->feed_forward_layer_norm_beta, (size_t)d);
+
+    err |= write_floats(f, model->halting_mechanism_weight_vector, (size_t)d);
+    err |= write_floats(f, model->halting_mechanism_bias_scalar, 1);
+    err |= write_floats(f, model->classification_head_weights, (size_t)d * (size_t)n_cls);
+    err |= write_floats(f, model->classification_head_bias, (size_t)n_cls);
+
+    fclose(f);
+    return err ? -1 : 0;
 }
 
 void free_reasoning_encoder(ReasoningEncoder *model) {

@@ -1,0 +1,103 @@
+<mujoco model="shiva_sphere">
+  <compiler angle="degree" coordinate="local" inertiafromgeom="true" />
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="RK4" />
+
+  <visual>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1" />
+    <global offwidth="800" offheight="600" />
+  </visual>
+
+  <asset>
+    <texture name="grid_tex" type="2d" builtin="checker" rgb1="0.18 0.20 0.24" rgb2="0.24 0.27 0.32" width="512" height="512" />
+    <material name="floor_mat" texture="grid_tex" texrepeat="12 12" reflectance="0.1" />
+    <material name="shell_mat" rgba="0.85 0.90 0.95 0.28" specular="0.5" shininess="0.5" />
+    <material name="lipo_mat" rgba="0.95 0.75 0.10 1.0" />
+    <material name="deck_mat" rgba="0.12 0.35 0.55 1.0" />
+    <material name="motor_mat" rgba="0.75 0.75 0.78 1.0" />
+    <material name="wheel_mat" rgba="0.15 0.15 0.18 1.0" />
+    <material name="tof_mat" rgba="0.55 0.15 0.75 1.0" />
+    <material name="wall_mat" rgba="0.45 0.48 0.52 1.0" />
+    <material name="obs_mat" rgba="0.80 0.32 0.22 1.0" />
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true" />
+
+    <!-- Floor (2m x 2m arena) -->
+    <geom name="floor" type="plane" size="1.2 1.2 0.05" material="floor_mat" friction="0.9 0.01 0.005" />
+
+    <!-- Arena boundary walls -->
+    <geom name="wall_n" type="box" pos="0 1.02 0.08" size="1.05 0.02 0.08" material="wall_mat" />
+    <geom name="wall_s" type="box" pos="0 -1.02 0.08" size="1.05 0.02 0.08" material="wall_mat" />
+    <geom name="wall_e" type="box" pos="1.02 0 0.08" size="0.02 1.05 0.08" material="wall_mat" />
+    <geom name="wall_w" type="box" pos="-1.02 0 0.08" size="0.02 1.05 0.08" material="wall_mat" />
+
+    <!-- Sample obstacles for ToF rangefinders -->
+    <geom name="obs_1" type="box" pos="0.35 0.20 0.06" size="0.07 0.07 0.06" material="obs_mat" />
+    <geom name="obs_2" type="box" pos="-0.40 -0.25 0.06" size="0.09 0.05 0.06" material="obs_mat" />
+    <geom name="obs_3" type="cylinder" pos="0.15 -0.45 0.06" size="0.06 0.06" material="obs_mat" />
+
+    <!-- 68 mm Outer Rolling Shell (radius = 0.034 m) -->
+    <body name="outer_shell" pos="0 0 0.034">
+      <freejoint name="shell_free" />
+      <geom name="shell_geom" type="sphere" size="0.034" mass="0.045" material="shell_mat" friction="0.9 0.01 0.005" />
+
+      <!-- Internal Cradle (pendulum counterweight + electronics + sensors) -->
+      <body name="inner_cradle" pos="0 0 0">
+        <!-- 3-DOF gimbal at sphere center so cradle swings & turns inside shell -->
+        <joint name="cradle_roll"  type="hinge" axis="1 0 0" damping="0.002" armature="5e-5" />
+        <joint name="cradle_pitch" type="hinge" axis="0 1 0" damping="0.002" armature="5e-5" />
+        <joint name="cradle_yaw"   type="hinge" axis="0 0 1" damping="0.002" armature="5e-5" />
+
+        <!-- Bottom 1S 500mAh LiPo Counterweight (lipo_z = -23 mm) -->
+        <geom name="lipo" type="box" pos="0 0 -0.023" size="0.015 0.010 0.004" mass="0.055" material="lipo_mat" contype="0" conaffinity="0" />
+
+        <!-- Staggered N20 Motors & 22mm Wheels (axle_z = -14 mm) -->
+        <geom name="motor_r" type="box" pos="0.002 0.0065 -0.014" size="0.012 0.006 0.005" mass="0.012" material="motor_mat" contype="0" conaffinity="0" />
+        <geom name="motor_l" type="box" pos="-0.002 -0.0065 -0.014" size="0.012 0.006 0.005" mass="0.012" material="motor_mat" contype="0" conaffinity="0" />
+        <geom name="wheel_r" type="cylinder" pos="0.0165 0.0065 -0.014" euler="0 90 0" size="0.011 0.0025" mass="0.004" material="wheel_mat" contype="0" conaffinity="0" />
+        <geom name="wheel_l" type="cylinder" pos="-0.0165 -0.0065 -0.014" euler="0 90 0" size="0.011 0.0025" mass="0.004" material="wheel_mat" contype="0" conaffinity="0" />
+
+        <!-- Horizontal Electronics Deck (deck_z = 4 mm, radius = 28 mm) -->
+        <geom name="deck" type="cylinder" pos="0 0 0.005" size="0.028 0.001" mass="0.015" material="deck_mat" contype="0" conaffinity="0" />
+
+        <!-- 6-Axis IMU site on electronics deck -->
+        <site name="imu_site" pos="0.010 0.012 0.0075" size="0.003" rgba="0.1 0.9 0.2 1" />
+
+        <!-- 4x VL53L0X ToF Sensor Sites (0, 90, 180, 270 deg; flush optical windows at r = 34.5 mm) -->
+        <!-- MuJoCo rangefinder shoots along the site's +Z axis -->
+        <site name="tof_0"   pos="0.0345 0 0.01125"  euler="0 90 0"  size="0.002" rgba="0.8 0.2 0.9 1" />
+        <site name="tof_90"  pos="0 0.0345 0.01125"  euler="-90 0 0" size="0.002" rgba="0.8 0.2 0.9 1" />
+        <site name="tof_180" pos="-0.0345 0 0.01125" euler="0 -90 0" size="0.002" rgba="0.8 0.2 0.9 1" />
+        <site name="tof_270" pos="0 -0.0345 0.01125" euler="90 0 0"  size="0.002" rgba="0.8 0.2 0.9 1" />
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- Differential drive coupling: left/right motor commands mix into cradle pitch + yaw -->
+  <tendon>
+    <fixed name="left_drive_tendon">
+      <joint joint="cradle_pitch" coef="1.0" />
+      <joint joint="cradle_yaw"   coef="0.4" />
+    </fixed>
+    <fixed name="right_drive_tendon">
+      <joint joint="cradle_pitch" coef="1.0" />
+      <joint joint="cradle_yaw"   coef="-0.4" />
+    </fixed>
+  </tendon>
+
+  <actuator>
+    <motor name="left_motor"  tendon="left_drive_tendon"  ctrlrange="-1.0 1.0" gear="0.006" />
+    <motor name="right_motor" tendon="right_drive_tendon" ctrlrange="-1.0 1.0" gear="0.006" />
+  </actuator>
+
+  <!-- 10-channel sensor suite: 4x ToF + 6-axis IMU (accel + gyro) -->
+  <sensor>
+    <rangefinder name="tof_front" site="tof_0"   cutoff="2.0" />
+    <rangefinder name="tof_left"  site="tof_90"  cutoff="2.0" />
+    <rangefinder name="tof_back"  site="tof_180" cutoff="2.0" />
+    <rangefinder name="tof_right" site="tof_270" cutoff="2.0" />
+    <accelerometer name="imu_accel" site="imu_site" />
+    <gyro          name="imu_gyro"  site="imu_site" />
+  </sensor>
+</mujoco>

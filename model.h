@@ -1,6 +1,9 @@
 #ifndef MODEL_H
 #define MODEL_H
 
+#include <stddef.h>
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -71,6 +74,9 @@ ReasoningEncoder* create_reasoning_encoder(
     int max_steps,
     int num_classes
 );
+ReasoningEncoder* load_reasoning_encoder_from_memory(const uint8_t *data, size_t size);
+ReasoningEncoder* load_reasoning_encoder_from_file(const char *path);
+int save_reasoning_encoder_to_file(const ReasoningEncoder *model, const char *path);
 void free_reasoning_encoder(ReasoningEncoder *model);
 
 // Scratch workspace lifecycle
