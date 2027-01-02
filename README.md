@@ -2,9 +2,9 @@
 
 # Shiva.ai
 
-### Deep-Tech Open-Source R&D Lab for AI & Robotics
+### Deep-Tech Open-Source R&D Lab for Military AI & Robotics
 
-**Shiva.ai** is a deep tech open-source R&D lab that designs, engineers, and ships experimental and production-oriented products across **Artificial Intelligence** and **Robotics**.
+**Shiva.ai** is a deep-tech open-source R&D lab transitioning to focus on **Military AI** and **Autonomous Robotics**—designing, engineering, and shipping deterministic, low-latency, and edge-ready systems for defense, tactical robotics, and mission-critical environments.
 
 Instead of hosting a single monolithic codebase on `main`, each product and research track lives on its own dedicated branch. This `main` branch serves as the lab's index—providing a detailed review of every product built so far and direct links to each branch.
 
@@ -21,7 +21,7 @@ Instead of hosting a single monolithic codebase on `main`, each product and rese
 | 3 | **Nandi (SLM)** | Lightweight Multimodal Small Language Model | Python, PyTorch, FastAPI | Active R&D | [`SLM`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/SLM) |
 | 4 | **Sankalpa** | Structured Decision Intelligence Engine | Python, Pure NumPy | Research | [`sankalpa`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/sankalpa) |
 | 5 | **Yukti (युक्ति)** | Neuro-Symbolic Decision Engine (SMT) | Python, NumPy, spaCy | Proof of Concept | [`Yukti`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Yukti) |
-| 6 | **Camel** | Ultra-Compact Micro-Robot SLM | Pure C | Early Foundation | [`camel`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/camel) |
+| 6 | **DoomBot** | Tactical Micro-Robot SLM, CAD & Sim | Pure C, OpenSCAD, MuJoCo | Active R&D | [`DoomBot`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/DoomBot) |
 
 > **Note on branch naming:** The Shiva 2.0 framework branch is named `shivaAI-Framework` because Git does not permit spaces in branch names.
 
@@ -139,22 +139,23 @@ The **ShivaAI Framework** is the lab's flagship control runtime. It is engineere
 
 ---
 
-### 6. Camel
+### 6. DoomBot
 
-- **Branch:** [`camel`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/camel)
-- **Domain:** Ultra-Compact Micro-Robot Small Language Model (10M Parameters)
-- **Tech Stack:** Pure C (`model.c`)
+- **Branch:** [`DoomBot`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/DoomBot)
+- **Domain:** Tactical Micro-Robot Small Language Model (~10M Parameters), Hardware CAD & MuJoCo Simulation
+- **Tech Stack:** Pure C (`model.c`, `model.h`), OpenSCAD (`CAD/`), MuJoCo (`sim/shiva.xml`)
 
 #### Overview
-**Camel** is an ultra-lightweight **10M-parameter SLM** written directly in **C**, built specifically for deployment on resource-constrained **micro-robots**.
+**DoomBot** (formerly `camel`) is an ultra-lightweight **~10M-parameter recurrent reasoning SLM** written directly in **pure C**, paired with parametric 3D CAD and MuJoCo simulation for a **~68 mm rolling spherical micro-robot** suited for reconnaissance and constrained tactical environments.
 
 #### Architecture & Key Capabilities
-- **Zero-Overhead Native C Foundation:** Defines explicit memory-managed structs (`model.c`) covering vocabulary/embedding matrices, thinking tokens, recurrence step embeddings, shared encoder self-attention and FFN layers with LayerNorm, a halting mechanism, and a classification head.
-- **Designed for Edge & Bare-Metal Targets:** Avoids Python runtimes and heavy ML frameworks altogether.
+- **Zero-Allocation Native C Inference (`ReasoningWorkspace`):** Allocates scratch buffers once at startup for zero-`malloc` control loops, with buffer reuse, fused QKV matrix multiplication, pre-scaled $W_q$, operator fusion, $32 \times 32$ cache-tiled matmul, `restrict` + `#pragma omp simd` vectorization, and thresholded OpenMP multithreading.
+- **Weight-Pushing & MuJoCo Training Integration:** Includes `sim/shiva.xml` for MuJoCo simulation training and a C API for pushing trained weights into the model.
+- **Parametric Spherical Robot Hardware (`CAD/`):** OpenSCAD models (`assembly.scad`, `outer_shell.scad`, `inner_cradle.scad`, `components.scad`) for a passive-gravity-stabilized rolling sphere carrying an ESP32S3, DRV8833 motor driver, 6-axis IMU, and 4× VL53L0X ToF sensors.
 
 #### Strengths & Review
-- Ambitious, minimal-footprint engineering targeting the hardest deployment envelope in robotics: micro-controllers and micro-robots.
-- **Areas to mature:** Currently in its earliest foundation phase—only the C data structures and initial foundation code exist so far. The bidirectional encoder, inference loop, tokenizer, and trained weights still need to be implemented and benchmarked on target hardware.
+- End-to-end co-design combining bare-metal C inference optimization, mechanical CAD, and physics simulation in one branch.
+- **Areas to mature:** Continue expanding training runs in MuJoCo, end-to-end hardware-in-the-loop validation, and target microcontroller benchmarking.
 
 ---
 
@@ -171,6 +172,6 @@ Earlier milestones of the Shiva platform remain preserved on GitHub for referenc
 
 <div align="center">
 
-**Shiva.ai** — *Open-Source Deep-Tech R&D in AI & Robotics*
+**Shiva.ai** — *Open-Source Deep-Tech R&D in Military AI & Robotics*
 
 </div>
