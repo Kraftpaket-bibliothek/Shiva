@@ -17,11 +17,9 @@ Instead of hosting a single monolithic codebase on `main`, each product and rese
 | # | Product | Domain | Core Stack | Status | Branch Link |
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 1 | **ShivaAI Framework (Shiva 2.0)** | Robotics Control & Autonomous Runtime | Rust, C/C++ ABI, Python | Active (Migrated from `main`) | [`shivaAI-Framework`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/shivaAI-Framework) |
-| 2 | **Bhujaha (भुजः)** | Household Robotics (3-DOF Manipulator) | Rust, OpenSCAD, Electronics, Firmware | Active Prototype | [`Bhujaha-(भुजः)`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Bhujaha-(%E0%A4%AD%E0%A5%81%E0%A4%9C%E0%A4%83)) |
-| 3 | **Nandi (SLM)** | Lightweight Multimodal Small Language Model | Python, PyTorch, FastAPI | Active R&D | [`SLM`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/SLM) |
-| 4 | **Sankalpa** | Structured Decision Intelligence Engine | Python, Pure NumPy | Research | [`sankalpa`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/sankalpa) |
-| 5 | **Yukti (युक्ति)** | Neuro-Symbolic Decision Engine (SMT) | Python, NumPy, spaCy | Proof of Concept | [`Yukti`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Yukti) |
-| 6 | **DoomBot** | Tactical Micro-Robot SLM, CAD & Sim | Pure C, OpenSCAD, MuJoCo | Active R&D | [`DoomBot`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/DoomBot) |
+| 2 | **Nandi (SLM)** | Lightweight Multimodal Small Language Model | Python, PyTorch, FastAPI | Active R&D | [`SLM`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/SLM) |
+| 3 | **Sankalpa** | Structured Decision Intelligence Engine | Python, Pure NumPy | Research | [`sankalpa`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/sankalpa) |
+| 4 | **DoomBot** | Tactical Micro-Robot SLM, CAD & Sim | Pure C, OpenSCAD, MuJoCo | Active R&D | [`DoomBot`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/DoomBot) |
 
 > **Note on branch naming:** The Shiva 2.0 framework branch is named `shivaAI-Framework` because Git does not permit spaces in branch names.
 
@@ -52,27 +50,7 @@ The **ShivaAI Framework** is the lab's flagship control runtime. It is engineere
 
 ---
 
-### 2. Bhujaha (भुजः)
-
-- **Branch:** [`Bhujaha-(भुजः)`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Bhujaha-(%E0%A4%AD%E0%A5%81%E0%A4%9C%E0%A4%83))
-- **Domain:** Open-Source 3-DOF Household Robotic Manipulator
-- **Tech Stack:** Rust (`shivaFramework`), OpenSCAD CAD, Electronics schematics, Embedded Firmware
-
-#### Overview
-**Bhujaha (भुजः)** applies the Shiva real-time framework to physical hardware: a low-cost, open-source 3-DOF household robotic arm targeting a manufacturing bill of materials under **₹20,000 INR (~$240 USD)**. Its core mission is democratizing domestic robotics with a **"Teach-Once, Replay Forever"** workflow.
-
-#### Architecture & Key Capabilities
-- **Kinesthetic Lead-Through Teaching:** Users press a record button, physically guide the compliant arm through a chore (such as wiping a countertop or pick-and-place), and stream 12-bit magnetic encoder angles at 50–100 Hz.
-- **Trajectory Smoothing & Safety:** Shiva ingests raw joint angles, smooths tremor and jerk using spline conditioning, and applies CPO safety guardrails (speed clamps, torque limits, and virtual workspace walls) before autonomous replay.
-- **Full-Stack Hardware Repo:** Organizes mechanical designs (`openscad/`), electronics (`electronics/`), firmware (`firmware/`), and the control runtime (`shivaFramework/`) under a single branch.
-
-#### Strengths & Review
-- Compelling, concrete hardware-software integration story that directly validates why Shiva's safety guardrails and low-latency control loop matter in homes around humans and pets.
-- **Areas to mature:** As noted in recent commit messages, the CAD drawings are currently too generic and need a ground-up mechanical redesign before production-ready manufacturing.
-
----
-
-### 3. Nandi (SLM)
+### 2. Nandi (SLM)
 
 - **Branch:** [`SLM`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/SLM)
 - **Domain:** Domain-Specialized Multimodal Small Language Model (~29.8M Parameters)
@@ -97,7 +75,7 @@ The **ShivaAI Framework** is the lab's flagship control runtime. It is engineere
 
 ---
 
-### 4. Sankalpa
+### 3. Sankalpa
 
 - **Branch:** [`sankalpa`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/sankalpa)
 - **Domain:** Structured Decision Intelligence & Option Ranking Engine (139M Parameters)
@@ -118,28 +96,7 @@ The **ShivaAI Framework** is the lab's flagship control runtime. It is engineere
 
 ---
 
-### 5. Yukti (युक्ति)
-
-- **Branch:** [`Yukti`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/Yukti)
-- **Domain:** Zero-Hallucination Neuro-Symbolic Decision Adjudication Engine
-- **Tech Stack:** Python 3.10+, NumPy, spaCy, Regex
-
-#### Overview
-**Yukti (युक्ति)** is a proof-of-concept **neuro-symbolic decision engine** built for regulated, safety-critical domains (finance, aerospace, robotics, healthcare, compliance) where probabilistic AI guesses are unacceptable. It enforces a strict **3-field input contract** (`Rules`, `Facts`, `Target`) and separates natural language perception from deterministic mathematical reasoning.
-
-#### Architecture & Key Capabilities
-- **Decoupled Perception + Theorem Proving:** Uses spaCy syntactic dependency parsing and Regex solely to extract variables, operators, and thresholds into a session-scoped **Dynamic Symbol Table**—no hardcoded ontologies required.
-- **NumPy-Native $\text{DPLL}(\mathcal{T})$ SMT Solver:** Compiles policy logic into decidable quantifier-free fragments (`QF_LRA` / `QF_LIA`), combining a CDCL/DPLL SAT skeleton with a 2-phase Simplex theory solver implemented in NumPy.
-- **Provable Audit Trails & Edge Readiness:** Returns deterministic decisions backed by unsatisfiable cores (the exact conflicting rule/fact pair). Runs without GPUs or cloud APIs, targeting sub-10ms execution even on edge hardware like a Raspberry Pi.
-
-#### Strengths & Review
-- Arguably the most mathematically principled component in the lab: eliminating hallucinations by delegating adjudication to an SMT solver rather than a language model.
-- Clear documentation spanning executive value, formal theory, and architecture.
-- **Areas to mature:** Explicitly marked as a proof of concept—its README notes that the Logic Engine can be simplified further and that the production core engine is intended for a separate repository.
-
----
-
-### 6. DoomBot
+### 4. DoomBot
 
 - **Branch:** [`DoomBot`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/DoomBot)
 - **Domain:** Tactical Micro-Robot Small Language Model (~10M Parameters), Hardware CAD & MuJoCo Simulation
@@ -156,17 +113,6 @@ The **ShivaAI Framework** is the lab's flagship control runtime. It is engineere
 #### Strengths & Review
 - End-to-end co-design combining bare-metal C inference optimization, mechanical CAD, and physics simulation in one branch.
 - **Areas to mature:** Continue expanding training runs in MuJoCo, end-to-end hardware-in-the-loop validation, and target microcontroller benchmarking.
-
----
-
-## Legacy & Archive Branches
-
-Earlier milestones of the Shiva platform remain preserved on GitHub for reference:
-
-| Branch | Description | Link |
-| :--- | :--- | :--- |
-| `v2.0_production` | Production merge snapshot prior to the `shivaAI-Framework` migration | [`v2.0_production`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/v2.0_production) |
-| `v1.0_production` | Original Python-based Shiva.ai v1.0 on-device cognitive OS (multi-agent cortical swarm, hybrid vector-graph memory, sleep consolidation) | [`v1.0_production`](https://github.com/Kraftpaket-bibliothek/Shiva/tree/v1.0_production) |
 
 ---
 
